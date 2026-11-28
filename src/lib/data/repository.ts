@@ -1,0 +1,552 @@
+import {
+  DEFAULT_PREFERENCES,
+  LocalOverlaySchema,
+  SCHEMA_VERSION,
+  type CreateNavCategoryInput,
+  type CreateNavItemInput,
+  type LocalOverlay,
+  type LocalizedText,
+  type NavCategory,
+  type NavDataset,
+  type NavItem,
+  type UpdateNavItemInput,
+  type UserPreferences,
+} from "./schema";
+import { migrateAndValidateDataset } from "./migration";
+
+const LOCAL_STORAGE_KEY = "puddingnav:overlay:v1";
+
+/**
+ * 数据访问抽象层（Repository Pattern）。
+ *
+ * 为什么即使现在是纯静态版，接口方法也全部设计成 Promise？
+ * 因为未来升级到数据库版本（Prisma / Drizzle / Supabase / Next.js Route Handlers）时，
+ * 只需要新增一个 `ApiNavRepository implements NavRepository`，
+ * 上层 React Hooks 和所有 UI 组件几乎一行都不用改！
+ */
+export interface NavRepository {
+  getDataset(): Promise<NavDataset>;
+  getHiddenItems(): Promise<NavItem[]>;
+  addCategory(input: CreateNavCategoryInput): Promise<NavCategory>;
+  deleteCategory(id: string): Promise<void>;
+  addItem(input: CreateNavItemInput): Promise<NavItem>;
+  updateItem(id: string, input: UpdateNavItemInput): Promise<NavItem | null>;
+  hideItem(id: string): Promise<void>;
+  restoreItem(id: string): Promise<void>;
+  permanentlyDeleteItem(id: string): Promise<void>;
+  togglePin(id: string): Promise<void>;
+  updatePreferences(patch: Partial<UserPreferences>): Promise<UserPreferences>;
+  importDataset(
+    rawJson: unknown
+  ): Promise<{ importedItems: number; importedCategories: number }>;
+  resetLocalOverlay(): Promise<void>;
+  getExportDataset(): Promise<NavDataset>;
+}
+
+function createEmptyOverlay(): LocalOverlay {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    updatedAt: new Date().toISOString(),
+    customCategories: [],
+    customItems: [],
+    itemOverrides: {},
+    pinnedOverrides: {},
+    preferences: { ...DEFAULT_PREFERENCES },
+  };
+}
+
+function generateId(prefix: string): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `${prefix}_${crypto.randomUUID().slice(0, 8)}`;
+  }
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function createCategorySlug(
+  name: LocalizedText,
+  id: string,
+  existing: NavCategory[]
+): string {
+  const rawName = typeof name === "string" ? name : name.en || name["zh-CN"];
+  const normalized = rawName
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  const baseSlug = normalized || id.replace(/_/g, "-");
+  const existingSlugs = new Set(existing.map((c) => c.slug));
+  if (!existingSlugs.has(baseSlug)) return baseSlug;
+  return `${baseSlug}-${id.slice(-4)}`;
+}
+
+function isPublicItemModified(imported: NavItem, seed: NavItem): boolean {
+  return (
+    imported.categoryId !== seed.categoryId ||
+    imported.url !== seed.url ||
+    (imported.iconUrl ?? "") !== (seed.iconUrl ?? "") ||
+    imported.pinned !== seed.pinned ||
+    JSON.stringify(imported.title) !== JSON.stringify(seed.title) ||
+    JSON.stringify(imported.description ?? null) !==
+      JSON.stringify(seed.description ?? null) ||
+    JSON.stringify(imported.tags) !== JSON.stringify(seed.tags)
+  );
+}
+
+/**
+ * 静态公开数据 + 本地浏览器私有覆盖层（Hybrid）实现：
+ * - 公开访问者：看到 seedDataset 中的公开分类与公开书签
+ * - 你自己的浏览器起始页：额外叠加 localStorage 中的私有书签、隐藏/彻底删除记录、置顶与主题偏好
+ */
+export class StaticHybridNavRepository implements NavRepository {
+  private readonly seed: NavDataset;
+
+  constructor(seed: NavDataset) {
+    this.seed = seed;
+  }
+
+  private readOverlay(): LocalOverlay {
+    if (typeof window === "undefined") {
+      return createEmptyOverlay();
+    }
+
+    try {
+      const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (!raw) return createEmptyOverlay();
+      const parsed = LocalOverlaySchema.safeParse(JSON.parse(raw));
+      if (!parsed.success) return createEmptyOverlay();
+      return parsed.data;
+    } catch {
+      return createEmptyOverlay();
+    }
+  }
+
+  private writeOverlay(overlay: LocalOverlay): void {
+    if (typeof window === "undefined") return;
+    const next: LocalOverlay = {
+      ...overlay,
+      schemaVersion: SCHEMA_VERSION,
+      updatedAt: new Date().toISOString(),
+    };
+    window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next));
+  }
+
+  private buildMergedCategories(overlay: LocalOverlay): NavCategory[] {
+    const categoryMap = new Map<string, NavCategory>();
+    for (const cat of this.seed.categories) {
+      categoryMap.set(cat.id, cat);
+    }
+    for (const cat of overlay.customCategories) {
+      categoryMap.set(cat.id, cat);
+    }
+    return Array.from(categoryMap.values()).sort(
+      (a, b) => a.sortOrder - b.sortOrder
+    );
+  }
+
+  private buildVisibleItems(overlay: LocalOverlay): NavItem[] {
+    const hiddenPublicSet = new Set(overlay.preferences.hiddenPublicItemIds);
+    const deletedPublicSet = new Set(overlay.preferences.deletedPublicItemIds);
+    const hiddenPrivateSet = new Set(overlay.preferences.hiddenPrivateItemIds);
+
+    const itemMap = new Map<string, NavItem>();
+    for (const item of this.seed.items) {
+      if (hiddenPublicSet.has(item.id) || deletedPublicSet.has(item.id)) {
+        continue;
+      }
+      const baseItem = overlay.itemOverrides[item.id] ?? item;
+      const pinnedOverride = overlay.pinnedOverrides[item.id];
+      itemMap.set(item.id, {
+        ...baseItem,
+        pinned:
+          pinnedOverride !== undefined ? pinnedOverride : baseItem.pinned,
+      });
+    }
+    for (const item of overlay.customItems) {
+      if (hiddenPrivateSet.has(item.id)) continue;
+      const pinnedOverride = overlay.pinnedOverrides[item.id];
+      itemMap.set(item.id, {
+        ...item,
+        pinned: pinnedOverride !== undefined ? pinnedOverride : item.pinned,
+      });
+    }
+
+    return Array.from(itemMap.values()).sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      return a.sortOrder - b.sortOrder;
+    });
+  }
+
+  async getDataset(): Promise<NavDataset> {
+    const overlay = this.readOverlay();
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      app: "PuddingNav",
+      exportedAt: new Date().toISOString(),
+      categories: this.buildMergedCategories(overlay),
+      items: this.buildVisibleItems(overlay),
+      preferences: overlay.preferences,
+    };
+  }
+
+  async getHiddenItems(): Promise<NavItem[]> {
+    const overlay = this.readOverlay();
+    const hiddenPublicSet = new Set(overlay.preferences.hiddenPublicItemIds);
+    const deletedPublicSet = new Set(overlay.preferences.deletedPublicItemIds);
+    const hiddenPrivateSet = new Set(overlay.preferences.hiddenPrivateItemIds);
+
+    const hiddenMap = new Map<string, NavItem>();
+    for (const item of this.seed.items) {
+      if (hiddenPublicSet.has(item.id) && !deletedPublicSet.has(item.id)) {
+        hiddenMap.set(item.id, overlay.itemOverrides[item.id] ?? item);
+      }
+    }
+    for (const item of overlay.customItems) {
+      if (hiddenPrivateSet.has(item.id)) {
+        hiddenMap.set(item.id, item);
+      }
+    }
+
+    return Array.from(hiddenMap.values()).sort(
+      (a, b) => a.sortOrder - b.sortOrder
+    );
+  }
+
+  async addCategory(input: CreateNavCategoryInput): Promise<NavCategory> {
+    const overlay = this.readOverlay();
+    const mergedCategories = this.buildMergedCategories(overlay);
+    const parentId = input.parentId?.trim() || undefined;
+
+    if (parentId) {
+      const parent = mergedCategories.find((cat) => cat.id === parentId);
+      if (!parent || parent.parentId) {
+        throw new Error("Invalid parent category");
+      }
+    }
+
+    const siblings = mergedCategories.filter(
+      (cat) => (cat.parentId || undefined) === parentId
+    );
+    const maxSortOrder = siblings.reduce(
+      (max, cat) => Math.max(max, cat.sortOrder),
+      0
+    );
+
+    const now = new Date().toISOString();
+    const id = generateId("cat_local");
+    const newCategory: NavCategory = {
+      id,
+      slug: createCategorySlug(input.name, id, mergedCategories),
+      parentId,
+      name: input.name,
+      description: input.description,
+      icon: input.icon?.trim() || "folder",
+      sortOrder: siblings.length > 0 ? maxSortOrder + 10 : 100,
+      visibility: input.visibility ?? "private",
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    overlay.customCategories.push(newCategory);
+    this.writeOverlay(overlay);
+    return newCategory;
+  }
+
+  async deleteCategory(id: string): Promise<void> {
+    const overlay = this.readOverlay();
+    const target = overlay.customCategories.find((cat) => cat.id === id);
+    if (!target) {
+      return;
+    }
+
+    const deletedIds = new Set<string>([target.id]);
+    if (!target.parentId) {
+      for (const cat of overlay.customCategories) {
+        if (cat.parentId === target.id) {
+          deletedIds.add(cat.id);
+        }
+      }
+    }
+
+    overlay.customCategories = overlay.customCategories.filter(
+      (cat) => !deletedIds.has(cat.id)
+    );
+
+    const remainingCategories = this.buildMergedCategories(overlay);
+    const fallbackCategoryId = target.parentId
+      ? (remainingCategories.find((cat) => cat.id === target.parentId)?.id ??
+        remainingCategories.find((cat) => !cat.parentId)?.id ??
+        remainingCategories[0]?.id)
+      : (remainingCategories.find((cat) => !cat.parentId)?.id ??
+        remainingCategories[0]?.id);
+
+    if (fallbackCategoryId) {
+      overlay.customItems = overlay.customItems.map((item) =>
+        deletedIds.has(item.categoryId)
+          ? { ...item, categoryId: fallbackCategoryId }
+          : item
+      );
+      for (const [itemId, overridden] of Object.entries(overlay.itemOverrides)) {
+        if (deletedIds.has(overridden.categoryId)) {
+          overlay.itemOverrides[itemId] = {
+            ...overridden,
+            categoryId: fallbackCategoryId,
+          };
+        }
+      }
+    }
+
+    this.writeOverlay(overlay);
+  }
+
+  async addItem(input: CreateNavItemInput): Promise<NavItem> {
+    const overlay = this.readOverlay();
+    const now = new Date().toISOString();
+
+    const newItem: NavItem = {
+      id: generateId("local"),
+      categoryId: input.categoryId,
+      title: input.title,
+      description: input.description,
+      url: input.url,
+      iconUrl: input.iconUrl,
+      tags: input.tags ?? [],
+      pinned: input.pinned ?? false,
+      sortOrder: overlay.customItems.length + 100,
+      visibility: input.visibility ?? "private",
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    overlay.customItems.push(newItem);
+    this.writeOverlay(overlay);
+    return newItem;
+  }
+
+  async updateItem(
+    id: string,
+    input: UpdateNavItemInput
+  ): Promise<NavItem | null> {
+    const overlay = this.readOverlay();
+    const now = new Date().toISOString();
+
+    const customIndex = overlay.customItems.findIndex((item) => item.id === id);
+    if (customIndex !== -1) {
+      const existing = overlay.customItems[customIndex];
+      const updated: NavItem = {
+        ...existing,
+        categoryId: input.categoryId,
+        title: input.title,
+        description: input.description,
+        url: input.url,
+        iconUrl: input.iconUrl,
+        tags: input.tags ?? existing.tags,
+        pinned: input.pinned ?? existing.pinned,
+        updatedAt: now,
+      };
+      overlay.customItems[customIndex] = updated;
+      delete overlay.pinnedOverrides[id];
+      this.writeOverlay(overlay);
+      return updated;
+    }
+
+    const seedItem = this.seed.items.find((item) => item.id === id);
+    if (seedItem) {
+      const base = overlay.itemOverrides[id] ?? seedItem;
+      const updated: NavItem = {
+        ...base,
+        id: seedItem.id,
+        visibility: "public",
+        createdAt: seedItem.createdAt,
+        sortOrder: seedItem.sortOrder,
+        categoryId: input.categoryId,
+        title: input.title,
+        description: input.description,
+        url: input.url,
+        iconUrl: input.iconUrl,
+        tags: input.tags ?? base.tags,
+        pinned: input.pinned ?? base.pinned,
+        updatedAt: now,
+      };
+      overlay.itemOverrides[id] = updated;
+      delete overlay.pinnedOverrides[id];
+      this.writeOverlay(overlay);
+      return updated;
+    }
+
+    return null;
+  }
+
+  async hideItem(id: string): Promise<void> {
+    const overlay = this.readOverlay();
+    const isCustom = overlay.customItems.some((item) => item.id === id);
+
+    if (isCustom) {
+      if (!overlay.preferences.hiddenPrivateItemIds.includes(id)) {
+        overlay.preferences.hiddenPrivateItemIds.push(id);
+      }
+    } else if (
+      !overlay.preferences.deletedPublicItemIds.includes(id) &&
+      !overlay.preferences.hiddenPublicItemIds.includes(id)
+    ) {
+      overlay.preferences.hiddenPublicItemIds.push(id);
+    }
+
+    delete overlay.pinnedOverrides[id];
+    this.writeOverlay(overlay);
+  }
+
+  async restoreItem(id: string): Promise<void> {
+    const overlay = this.readOverlay();
+    overlay.preferences.hiddenPublicItemIds =
+      overlay.preferences.hiddenPublicItemIds.filter((itemId) => itemId !== id);
+    overlay.preferences.hiddenPrivateItemIds =
+      overlay.preferences.hiddenPrivateItemIds.filter(
+        (itemId) => itemId !== id
+      );
+    this.writeOverlay(overlay);
+  }
+
+  async permanentlyDeleteItem(id: string): Promise<void> {
+    const overlay = this.readOverlay();
+    const isCustom = overlay.customItems.some((item) => item.id === id);
+
+    if (isCustom) {
+      overlay.customItems = overlay.customItems.filter(
+        (item) => item.id !== id
+      );
+      overlay.preferences.hiddenPrivateItemIds =
+        overlay.preferences.hiddenPrivateItemIds.filter(
+          (itemId) => itemId !== id
+        );
+    } else {
+      overlay.preferences.hiddenPublicItemIds =
+        overlay.preferences.hiddenPublicItemIds.filter(
+          (itemId) => itemId !== id
+        );
+      if (!overlay.preferences.deletedPublicItemIds.includes(id)) {
+        overlay.preferences.deletedPublicItemIds.push(id);
+      }
+    }
+
+    delete overlay.pinnedOverrides[id];
+    delete overlay.itemOverrides[id];
+    this.writeOverlay(overlay);
+  }
+
+  async togglePin(id: string): Promise<void> {
+    const dataset = await this.getDataset();
+    const target = dataset.items.find((item) => item.id === id);
+    if (!target) return;
+
+    const overlay = this.readOverlay();
+    overlay.pinnedOverrides[id] = !target.pinned;
+    this.writeOverlay(overlay);
+  }
+
+  async updatePreferences(
+    patch: Partial<UserPreferences>
+  ): Promise<UserPreferences> {
+    const overlay = this.readOverlay();
+    overlay.preferences = {
+      ...overlay.preferences,
+      ...patch,
+    };
+    this.writeOverlay(overlay);
+    return overlay.preferences;
+  }
+
+  async importDataset(
+    rawJson: unknown
+  ): Promise<{ importedItems: number; importedCategories: number }> {
+    const result = migrateAndValidateDataset(rawJson);
+    if (!result.ok) {
+      throw new Error(result.error);
+    }
+
+    const { dataset } = result;
+    const overlay = this.readOverlay();
+
+    const seedCatIds = new Set(this.seed.categories.map((c) => c.id));
+    const seedItemMap = new Map(this.seed.items.map((i) => [i.id, i]));
+
+    const newCustomCategories = dataset.categories.filter(
+      (cat) => !seedCatIds.has(cat.id)
+    );
+    const newCustomItems = dataset.items.filter(
+      (item) => !seedItemMap.has(item.id) || item.visibility === "private"
+    );
+    const importedPublicOverrides = dataset.items.filter((item) => {
+      const seedItem = seedItemMap.get(item.id);
+      return (
+        seedItem !== undefined &&
+        item.visibility !== "private" &&
+        isPublicItemModified(item, seedItem)
+      );
+    });
+
+    // 合并导入项，避免重复 id
+    const catMap = new Map(overlay.customCategories.map((c) => [c.id, c]));
+    for (const cat of newCustomCategories) {
+      catMap.set(cat.id, cat);
+    }
+
+    const itemMap = new Map(overlay.customItems.map((i) => [i.id, i]));
+    for (const item of newCustomItems) {
+      itemMap.set(item.id, item);
+    }
+
+    for (const item of importedPublicOverrides) {
+      overlay.itemOverrides[item.id] = item;
+    }
+
+    overlay.customCategories = Array.from(catMap.values());
+    overlay.customItems = Array.from(itemMap.values());
+    if (dataset.preferences) {
+      overlay.preferences = {
+        ...overlay.preferences,
+        ...dataset.preferences,
+      };
+    }
+
+    this.writeOverlay(overlay);
+    return {
+      importedItems: newCustomItems.length,
+      importedCategories: newCustomCategories.length,
+    };
+  }
+
+  async resetLocalOverlay(): Promise<void> {
+    if (typeof window === "undefined") return;
+    window.localStorage.removeItem(LOCAL_STORAGE_KEY);
+  }
+
+  async getExportDataset(): Promise<NavDataset> {
+    const overlay = this.readOverlay();
+    const visibleItems = this.buildVisibleItems(overlay);
+    const hiddenPrivateSet = new Set(overlay.preferences.hiddenPrivateItemIds);
+
+    const itemMap = new Map<string, NavItem>();
+    for (const item of visibleItems) {
+      itemMap.set(item.id, item);
+    }
+    for (const item of overlay.customItems) {
+      if (hiddenPrivateSet.has(item.id) && !itemMap.has(item.id)) {
+        itemMap.set(item.id, item);
+      }
+    }
+
+    const items = Array.from(itemMap.values()).sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      return a.sortOrder - b.sortOrder;
+    });
+
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      app: "PuddingNav",
+      exportedAt: new Date().toISOString(),
+      categories: this.buildMergedCategories(overlay),
+      items,
+      preferences: overlay.preferences,
+    };
+  }
+}

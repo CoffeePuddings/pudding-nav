@@ -1,0 +1,996 @@
+{
+  "schemaVersion": 1,
+  "app": "PuddingNav",
+  "exportedAt": "2026-01-01T00:00:00.000Z",
+  "categories": [
+    {
+      "id": "cat_frontend",
+      "slug": "frontend",
+      "name": {
+        "zh-CN": "前端与 React 生态",
+        "en": "Frontend & React",
+        "ja": "フロントエンド・React"
+      },
+      "description": {
+        "zh-CN": "从 Vue 进阶 React / Next.js 的常用官方文档与样式工具",
+        "en": "Official docs & styling tools for React and Next.js",
+        "ja": "React / Next.js の公式ドキュメントや定番スタイリングツール"
+      },
+      "icon": "code",
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat_frontend_core",
+      "slug": "frontend-core",
+      "parentId": "cat_frontend",
+      "name": {
+        "zh-CN": "框架与核心",
+        "en": "Core Frameworks",
+        "ja": "コアフレームワーク"
+      },
+      "description": {
+        "zh-CN": "React、Next.js、Vue 与 Astro 等主流前端核心框架",
+        "en": "React, Next.js, Vue, and Astro core frameworks",
+        "ja": "React・Next.js・Vue・Astro などの主要フレームワーク"
+      },
+      "icon": "code",
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat_frontend_ecosystem",
+      "slug": "frontend-ecosystem",
+      "parentId": "cat_frontend",
+      "name": {
+        "zh-CN": "样式与生态",
+        "en": "Styling & Ecosystem",
+        "ja": "スタイル・エコシステム"
+      },
+      "description": {
+        "zh-CN": "Tailwind CSS、TypeScript、Vite 与状态数据工具",
+        "en": "Tailwind CSS, TypeScript, Vite, and ecosystem libraries",
+        "ja": "Tailwind CSS・TypeScript・Vite や周辺ライブラリ"
+      },
+      "icon": "code",
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat_dev_tools",
+      "slug": "dev-tools",
+      "name": {
+        "zh-CN": "开发效率工具",
+        "en": "Developer Tools",
+        "ja": "開発効率化ツール"
+      },
+      "description": {
+        "zh-CN": "代码托管、图标、接口调试与日常开发辅助",
+        "en": "Hosting, icons, API helpers and everyday utilities",
+        "ja": "コード管理、アイコン、Web 仕様リファレンスなどの実用ツール"
+      },
+      "icon": "wrench",
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat_dev_platform",
+      "slug": "dev-platform",
+      "parentId": "cat_dev_tools",
+      "name": {
+        "zh-CN": "托管与部署",
+        "en": "Hosting & Deploy",
+        "ja": "ホスティング・デプロイ"
+      },
+      "description": {
+        "zh-CN": "代码仓库、边缘网络与云原生自动部署平台",
+        "en": "Code repositories, edge networks, and cloud deployments",
+        "ja": "コード管理、エッジネットワーク、自動デプロイ基盤"
+      },
+      "icon": "wrench",
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat_dev_utilities",
+      "slug": "dev-utilities",
+      "parentId": "cat_dev_tools",
+      "name": {
+        "zh-CN": "文档与工具",
+        "en": "Docs & Utilities",
+        "ja": "ドキュメント・ツール"
+      },
+      "description": {
+        "zh-CN": "图标库、Schema 校验、Web 标准手册与接口调试",
+        "en": "Icons, schema validation, Web APIs, and API testing",
+        "ja": "アイコン、スキーマ検証、Web 標準リファレンス、API 検証"
+      },
+      "icon": "wrench",
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat_design",
+      "slug": "design",
+      "name": {
+        "zh-CN": "设计与灵感",
+        "en": "Design & Inspiration",
+        "ja": "デザイン・インスピレーション"
+      },
+      "description": {
+        "zh-CN": "配色、排版、UI 组件参考与设计素材",
+        "en": "Color systems, UI inspiration, and icons",
+        "ja": "配色、UI コンポーネント参考、デザイン素材"
+      },
+      "icon": "palette",
+      "sortOrder": 3,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat_design_ui",
+      "slug": "design-ui",
+      "parentId": "cat_design",
+      "name": {
+        "zh-CN": "组件与字体",
+        "en": "UI & Typography",
+        "ja": "UI・フォント"
+      },
+      "description": {
+        "zh-CN": "高质量 UI 组件库、无障碍原语与开源字体",
+        "en": "UI component libraries, accessible primitives, and fonts",
+        "ja": "UI コンポーネント、アクセシビリティ原語、Web フォント"
+      },
+      "icon": "palette",
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat_design_visual",
+      "slug": "design-visual",
+      "parentId": "cat_design",
+      "name": {
+        "zh-CN": "配色与视觉",
+        "en": "Color & Visual",
+        "ja": "配色・ビジュアル"
+      },
+      "description": {
+        "zh-CN": "实时配色预览、协同设计工具与作品集灵感",
+        "en": "Live color palettes, design tools, and visual inspiration",
+        "ja": "配色プレビュー、デザインツール、ビジュアルインスピレーション"
+      },
+      "icon": "palette",
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat_daily",
+      "slug": "daily",
+      "name": {
+        "zh-CN": "日常与资讯",
+        "en": "Daily & Reading",
+        "ja": "ニュース・コミュニティ"
+      },
+      "description": {
+        "zh-CN": "技术社区、AI 助手、视频学习与日常高频站点",
+        "en": "Communities, AI assistants, learning platforms, and daily reads",
+        "ja": "技術コミュニティ、AI アシスタント、学習動画、よく使う定番サイト"
+      },
+      "icon": "compass",
+      "sortOrder": 4,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat_daily_ai",
+      "slug": "daily-ai",
+      "parentId": "cat_daily",
+      "name": {
+        "zh-CN": "AI 助手",
+        "en": "AI Assistants",
+        "ja": "AI アシスタント"
+      },
+      "description": {
+        "zh-CN": "编码问答、架构分析与高效对话人工智能",
+        "en": "Conversational AI for coding, reasoning, and writing",
+        "ja": "コーディングや思考整理に役立つ対話型 AI"
+      },
+      "icon": "compass",
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat_daily_community",
+      "slug": "daily-community",
+      "parentId": "cat_daily",
+      "name": {
+        "zh-CN": "社区与视频",
+        "en": "Community & Video",
+        "ja": "コミュニティ・動画"
+      },
+      "description": {
+        "zh-CN": "开发者社区、技术视频平台与产品发现榜单",
+        "en": "Developer forums, video platforms, and product discovery",
+        "ja": "開発者コミュニティ、技術動画、プロダクト発掘"
+      },
+      "icon": "compass",
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "items": [
+    {
+      "id": "site_nextjs",
+      "categoryId": "cat_frontend_core",
+      "title": {
+        "zh-CN": "Next.js 文档",
+        "en": "Next.js Docs",
+        "ja": "Next.js ドキュメント"
+      },
+      "description": {
+        "zh-CN": "App Router、静态导出与全栈能力的权威指南",
+        "en": "Official guide for App Router, static exports & full-stack React",
+        "ja": "App Router、静的エクスポート、フルスタック機能の公式ガイド"
+      },
+      "url": "https://nextjs.org/docs",
+      "tags": [
+        "React",
+        "SSR",
+        "Static"
+      ],
+      "pinned": true,
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_nextjs.ico"
+    },
+    {
+      "id": "site_react",
+      "categoryId": "cat_frontend_core",
+      "title": {
+        "zh-CN": "React 官方文档",
+        "en": "React Docs",
+        "ja": "React 公式ドキュメント"
+      },
+      "description": {
+        "zh-CN": "从思维方式重新理解 Hooks、State 与组件化",
+        "en": "Learn React hooks, state, and modern component patterns",
+        "ja": "Hooks、State、モダンなコンポーネント設計を体系的に学ぶ"
+      },
+      "url": "https://react.dev",
+      "tags": [
+        "React",
+        "Hooks"
+      ],
+      "pinned": true,
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_react.svg"
+    },
+    {
+      "id": "site_tailwind",
+      "categoryId": "cat_frontend_ecosystem",
+      "title": {
+        "zh-CN": "Tailwind CSS",
+        "en": "Tailwind CSS",
+        "ja": "Tailwind CSS"
+      },
+      "description": {
+        "zh-CN": "原子化 CSS 框架，快速构建响应式与深色模式界面",
+        "en": "Utility-first CSS framework for responsive & dark-mode UI",
+        "ja": "レスポンシブ＆ダークモード UI を素早く構築できるユーティリティ CSS"
+      },
+      "url": "https://tailwindcss.com/docs",
+      "tags": [
+        "CSS",
+        "UI"
+      ],
+      "pinned": true,
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_tailwind.svg"
+    },
+    {
+      "id": "site_typescript",
+      "categoryId": "cat_frontend_ecosystem",
+      "title": {
+        "zh-CN": "TypeScript 手册",
+        "en": "TypeScript Handbook",
+        "ja": "TypeScript ハンドブック"
+      },
+      "description": {
+        "zh-CN": "类型体操与工程化类型推导查询必备",
+        "en": "Type system reference for scalable frontend engineering",
+        "ja": "スケーラブルなフロントエンド開発のための型システム公式リファレンス"
+      },
+      "url": "https://www.typescriptlang.org/docs/",
+      "tags": [
+        "TS",
+        "Docs"
+      ],
+      "pinned": false,
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_typescript.png"
+    },
+    {
+      "id": "site_vite",
+      "categoryId": "cat_frontend_ecosystem",
+      "title": {
+        "zh-CN": "Vite 官方文档",
+        "en": "Vite Docs",
+        "ja": "Vite 公式ドキュメント"
+      },
+      "description": {
+        "zh-CN": "极速的现代前端构建工具与开发服务器",
+        "en": "Next-generation frontend build tool with instant HMR",
+        "ja": "高速な HMR を備えた次世代フロントエンドビルドツール"
+      },
+      "url": "https://vite.dev",
+      "tags": [
+        "Build",
+        "Tooling"
+      ],
+      "pinned": false,
+      "sortOrder": 3,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_vite.svg"
+    },
+    {
+      "id": "site_vue",
+      "categoryId": "cat_frontend_core",
+      "title": {
+        "zh-CN": "Vue.js 官方文档",
+        "en": "Vue.js Docs",
+        "ja": "Vue.js 公式ドキュメント"
+      },
+      "description": {
+        "zh-CN": "渐进式 JavaScript 框架，组合式 API 与响应式系统指南",
+        "en": "The progressive JavaScript framework with Composition API",
+        "ja": "Composition API とリアクティブシステムを備えたプログレッシブフレームワーク"
+      },
+      "url": "https://vuejs.org",
+      "tags": [
+        "Vue",
+        "Docs"
+      ],
+      "pinned": false,
+      "sortOrder": 3,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_vue.svg"
+    },
+    {
+      "id": "site_astro",
+      "categoryId": "cat_frontend_core",
+      "title": {
+        "zh-CN": "Astro 文档",
+        "en": "Astro Docs",
+        "ja": "Astro ドキュメント"
+      },
+      "description": {
+        "zh-CN": "以内容为核心的零 JS 默认静态站点与孤岛架构框架",
+        "en": "Content-focused web framework with islands architecture",
+        "ja": "アイランドアーキテクチャ採用のコンテンツ特化型 Web フレームワーク"
+      },
+      "url": "https://docs.astro.build",
+      "tags": [
+        "Static",
+        "Content"
+      ],
+      "pinned": false,
+      "sortOrder": 4,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_astro.png"
+    },
+    {
+      "id": "site_tanstack",
+      "categoryId": "cat_frontend_ecosystem",
+      "title": {
+        "zh-CN": "TanStack",
+        "en": "TanStack",
+        "ja": "TanStack"
+      },
+      "description": {
+        "zh-CN": "React Query、Router 与 Table 等高质量无头工具库集合",
+        "en": "High-quality headless libraries including Query, Router & Table",
+        "ja": "Query・Router・Table など高品質なヘッドレスライブラリ群"
+      },
+      "url": "https://tanstack.com",
+      "tags": [
+        "React",
+        "State"
+      ],
+      "pinned": false,
+      "sortOrder": 4,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_tanstack.png"
+    },
+    {
+      "id": "site_github",
+      "categoryId": "cat_dev_platform",
+      "title": {
+        "zh-CN": "GitHub",
+        "en": "GitHub",
+        "ja": "GitHub"
+      },
+      "description": {
+        "zh-CN": "开源代码仓库、Actions 自动部署与 Pages 托管",
+        "en": "Code hosting, CI/CD Actions, and static site deployments",
+        "ja": "ソースコード管理、CI/CD Actions、静的サイトホスティング"
+      },
+      "url": "https://github.com",
+      "tags": [
+        "Git",
+        "OpenSource"
+      ],
+      "pinned": true,
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_github.svg"
+    },
+    {
+      "id": "site_lucide",
+      "categoryId": "cat_dev_utilities",
+      "title": {
+        "zh-CN": "Lucide 图标库",
+        "en": "Lucide Icons",
+        "ja": "Lucide アイコン"
+      },
+      "description": {
+        "zh-CN": "清爽统一的开源 SVG 图标库，支持 React 与 Vue",
+        "en": "Clean, consistent open-source icon toolkit for React & Vue",
+        "ja": "React / Vue 対応のシンプルで統一感のあるオープンソース SVG アイコン集"
+      },
+      "url": "https://lucide.dev/icons/",
+      "tags": [
+        "Icons",
+        "SVG"
+      ],
+      "pinned": false,
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_lucide.svg"
+    },
+    {
+      "id": "site_zod",
+      "categoryId": "cat_dev_utilities",
+      "title": {
+        "zh-CN": "Zod 校验库",
+        "en": "Zod Validation",
+        "ja": "Zod バリデーション"
+      },
+      "description": {
+        "zh-CN": "TypeScript 优先的运行时 Schema 校验，数据迁移好帮手",
+        "en": "TypeScript-first schema validation for safe data migrations",
+        "ja": "安全なデータ移行に役立つ TypeScript ファーストの実行時スキーマ検証"
+      },
+      "url": "https://zod.dev",
+      "tags": [
+        "Schema",
+        "TS"
+      ],
+      "pinned": false,
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_zod.png"
+    },
+    {
+      "id": "site_mdn",
+      "categoryId": "cat_dev_utilities",
+      "title": {
+        "zh-CN": "MDN Web Docs",
+        "en": "MDN Web Docs",
+        "ja": "MDN Web Docs"
+      },
+      "description": {
+        "zh-CN": "HTML、CSS、Web API 与浏览器标准查询手册",
+        "en": "Comprehensive reference for HTML, CSS, and Web APIs",
+        "ja": "HTML、CSS、Web API・ブラウザ標準の総合リファレンス"
+      },
+      "url": "https://developer.mozilla.org",
+      "tags": [
+        "Web",
+        "Reference"
+      ],
+      "pinned": false,
+      "sortOrder": 3,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_mdn.png"
+    },
+    {
+      "id": "site_vercel",
+      "categoryId": "cat_dev_platform",
+      "title": {
+        "zh-CN": "Vercel",
+        "en": "Vercel",
+        "ja": "Vercel"
+      },
+      "description": {
+        "zh-CN": "前端与全栈应用托管平台，Git 推送即刻预览部署",
+        "en": "Frontend cloud platform for instant Git previews & deployments",
+        "ja": "Git プッシュで即時プレビュー＆デプロイできるフロントエンドクラウド"
+      },
+      "url": "https://vercel.com",
+      "tags": [
+        "Deploy",
+        "Cloud"
+      ],
+      "pinned": false,
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_vercel.png"
+    },
+    {
+      "id": "site_cloudflare",
+      "categoryId": "cat_dev_platform",
+      "title": {
+        "zh-CN": "Cloudflare",
+        "en": "Cloudflare",
+        "ja": "Cloudflare"
+      },
+      "description": {
+        "zh-CN": "DNS 解析、CDN 加速、Pages 静态托管与 Workers 边缘计算",
+        "en": "DNS, CDN, Pages static hosting, and serverless Workers",
+        "ja": "DNS、CDN、Pages 静的ホスティング、エッジ Workers プラットフォーム"
+      },
+      "url": "https://dash.cloudflare.com",
+      "tags": [
+        "CDN",
+        "Edge"
+      ],
+      "pinned": false,
+      "sortOrder": 3,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_cloudflare.png"
+    },
+    {
+      "id": "site_caniuse",
+      "categoryId": "cat_dev_utilities",
+      "title": {
+        "zh-CN": "Can I Use",
+        "en": "Can I Use",
+        "ja": "Can I Use"
+      },
+      "description": {
+        "zh-CN": "快速查询 CSS、JS 与 HTML 新特性在各浏览器中的兼容性",
+        "en": "Browser support tables for modern HTML, CSS, and JS features",
+        "ja": "モダンな HTML / CSS / JS 機能のブラウザ対応状況を素早く確認"
+      },
+      "url": "https://caniuse.com",
+      "tags": [
+        "Browser",
+        "CSS"
+      ],
+      "pinned": false,
+      "sortOrder": 4,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_caniuse.png"
+    },
+    {
+      "id": "site_hoppscotch",
+      "categoryId": "cat_dev_utilities",
+      "title": {
+        "zh-CN": "Hoppscotch",
+        "en": "Hoppscotch",
+        "ja": "Hoppscotch"
+      },
+      "description": {
+        "zh-CN": "轻量开源的网页端 REST / GraphQL 接口调试工具",
+        "en": "Open-source browser-based API request & testing client",
+        "ja": "オープンソースの軽量 Web ベース API テスト・デバッグツール"
+      },
+      "url": "https://hoppscotch.io",
+      "tags": [
+        "API",
+        "Debug"
+      ],
+      "pinned": false,
+      "sortOrder": 5,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_hoppscotch.png"
+    },
+    {
+      "id": "site_shadcn",
+      "categoryId": "cat_design_ui",
+      "title": {
+        "zh-CN": "shadcn/ui",
+        "en": "shadcn/ui",
+        "ja": "shadcn/ui"
+      },
+      "description": {
+        "zh-CN": "可复制源码的高质量 React + Tailwind 组件参考",
+        "en": "Accessible, copy-and-paste React + Tailwind UI components",
+        "ja": "コピーして使える高品質な React + Tailwind UI コンポーネント集"
+      },
+      "url": "https://ui.shadcn.com",
+      "tags": [
+        "Components",
+        "React"
+      ],
+      "pinned": false,
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_shadcn.png"
+    },
+    {
+      "id": "site_realtime_colors",
+      "categoryId": "cat_design_visual",
+      "title": {
+        "zh-CN": "Realtime Colors",
+        "en": "Realtime Colors",
+        "ja": "Realtime Colors"
+      },
+      "description": {
+        "zh-CN": "在真实网页布局中实时预览浅色与深色配色方案",
+        "en": "Visualize light and dark color palettes on a live website",
+        "ja": "実際の Web レイアウト上でライト／ダーク配色をリアルタイムプレビュー"
+      },
+      "url": "https://www.realtimecolors.com",
+      "tags": [
+        "Color",
+        "Theme"
+      ],
+      "pinned": false,
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_realtime_colors.png"
+    },
+    {
+      "id": "site_figma",
+      "categoryId": "cat_design_visual",
+      "title": {
+        "zh-CN": "Figma",
+        "en": "Figma",
+        "ja": "Figma"
+      },
+      "description": {
+        "zh-CN": "在线协作 UI/UX 界面设计与原型交付工具",
+        "en": "Collaborative interface design and prototyping tool",
+        "ja": "オンライン共同編集に対応した UI/UX デザイン＆プロトタイピングツール"
+      },
+      "url": "https://www.figma.com",
+      "tags": [
+        "Design",
+        "UI"
+      ],
+      "pinned": false,
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_figma.png"
+    },
+    {
+      "id": "site_dribbble",
+      "categoryId": "cat_design_visual",
+      "title": {
+        "zh-CN": "Dribbble",
+        "en": "Dribbble",
+        "ja": "Dribbble"
+      },
+      "description": {
+        "zh-CN": "全球设计师作品集与界面排版视觉灵感库",
+        "en": "Showcase platform for UI, illustration, and design inspiration",
+        "ja": "世界のデザイナーによる UI・イラスト作品のインスピレーション集"
+      },
+      "url": "https://dribbble.com",
+      "tags": [
+        "Inspiration",
+        "Visual"
+      ],
+      "pinned": false,
+      "sortOrder": 3,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_dribbble.png"
+    },
+    {
+      "id": "site_google_fonts",
+      "categoryId": "cat_design_ui",
+      "title": {
+        "zh-CN": "Google Fonts",
+        "en": "Google Fonts",
+        "ja": "Google Fonts"
+      },
+      "description": {
+        "zh-CN": "免费开源 Web 字体库与排版配对参考",
+        "en": "Open-source web typography catalog and pairing explorer",
+        "ja": "無料で使えるオープンソースの Web フォントカタログ"
+      },
+      "url": "https://fonts.google.com",
+      "tags": [
+        "Fonts",
+        "Typography"
+      ],
+      "pinned": false,
+      "sortOrder": 3,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_google_fonts.png"
+    },
+    {
+      "id": "site_radix",
+      "categoryId": "cat_design_ui",
+      "title": {
+        "zh-CN": "Radix UI",
+        "en": "Radix UI",
+        "ja": "Radix UI"
+      },
+      "description": {
+        "zh-CN": "无样式、强无障碍支持的 React 底层交互原语",
+        "en": "Unstyled, accessible React primitives for design systems",
+        "ja": "アクセシビリティに優れたスタイルなしの React UI プリミティブ"
+      },
+      "url": "https://www.radix-ui.com",
+      "tags": [
+        "A11y",
+        "Primitives"
+      ],
+      "pinned": false,
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_radix.svg"
+    },
+    {
+      "id": "site_bilibili",
+      "categoryId": "cat_daily_community",
+      "title": {
+        "zh-CN": "哔哩哔哩",
+        "en": "Bilibili",
+        "ja": "Bilibili (ビリビリ)"
+      },
+      "description": {
+        "zh-CN": "前端教程、技术分享与日常摸鱼放松",
+        "en": "Tech tutorials, developer talks, and daily videos",
+        "ja": "開発チュートリアルや技術解説動画、日々の息抜きに"
+      },
+      "url": "https://www.bilibili.com",
+      "tags": [
+        "Video",
+        "Learning"
+      ],
+      "pinned": false,
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_bilibili.png"
+    },
+    {
+      "id": "site_hackernews",
+      "categoryId": "cat_daily_community",
+      "title": {
+        "zh-CN": "Hacker News",
+        "en": "Hacker News",
+        "ja": "Hacker News"
+      },
+      "description": {
+        "zh-CN": "全球开发者前沿技术与独立产品讨论社区",
+        "en": "Tech news, startups, and indie maker discussions",
+        "ja": "世界のエンジニアによる最新技術・スタートアップ・個人開発コミュニティ"
+      },
+      "url": "https://news.ycombinator.com",
+      "tags": [
+        "Tech",
+        "Community"
+      ],
+      "pinned": false,
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_hackernews.ico"
+    },
+    {
+      "id": "site_chatgpt",
+      "categoryId": "cat_daily_ai",
+      "title": {
+        "zh-CN": "ChatGPT",
+        "en": "ChatGPT",
+        "ja": "ChatGPT"
+      },
+      "description": {
+        "zh-CN": "日常编码问答、文案整理与多模态 AI 对话助手",
+        "en": "Conversational AI assistant for coding, writing & research",
+        "ja": "コーディング質問や文章作成に役立つ対話型 AI アシスタント"
+      },
+      "url": "https://chatgpt.com",
+      "tags": [
+        "AI",
+        "Assistant"
+      ],
+      "pinned": true,
+      "sortOrder": 1,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_chatgpt.png"
+    },
+    {
+      "id": "site_claude",
+      "categoryId": "cat_daily_ai",
+      "title": {
+        "zh-CN": "Claude",
+        "en": "Claude",
+        "ja": "Claude"
+      },
+      "description": {
+        "zh-CN": "擅长代码架构分析与长文本理解的 AI 助手",
+        "en": "AI assistant built for thoughtful reasoning and coding",
+        "ja": "コード設計の相談や長文読解に強い AI アシスタント"
+      },
+      "url": "https://claude.ai",
+      "tags": [
+        "AI",
+        "Coding"
+      ],
+      "pinned": true,
+      "sortOrder": 2,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_claude.png"
+    },
+    {
+      "id": "site_youtube",
+      "categoryId": "cat_daily_community",
+      "title": {
+        "zh-CN": "YouTube",
+        "en": "YouTube",
+        "ja": "YouTube"
+      },
+      "description": {
+        "zh-CN": "海外技术大会演讲、前端实战与长视频频道",
+        "en": "Developer conferences, tutorials, and video channels",
+        "ja": "技術カンファレンス講演や開発チュートリアルの動画プラットフォーム"
+      },
+      "url": "https://www.youtube.com",
+      "tags": [
+        "Video",
+        "Tech"
+      ],
+      "pinned": false,
+      "sortOrder": 3,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_youtube.png"
+    },
+    {
+      "id": "site_v2ex",
+      "categoryId": "cat_daily_community",
+      "title": {
+        "zh-CN": "V2EX",
+        "en": "V2EX",
+        "ja": "V2EX"
+      },
+      "description": {
+        "zh-CN": "创意工作者与程序员技术讨论社区",
+        "en": "Chinese developer and indie creator discussion forum",
+        "ja": "開発者・クリエイター向けの技術＆情報交換コミュニティ"
+      },
+      "url": "https://www.v2ex.com",
+      "tags": [
+        "Community",
+        "Dev"
+      ],
+      "pinned": false,
+      "sortOrder": 4,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_v2ex.png"
+    },
+    {
+      "id": "site_producthunt",
+      "categoryId": "cat_daily_community",
+      "title": {
+        "zh-CN": "Product Hunt",
+        "en": "Product Hunt",
+        "ja": "Product Hunt"
+      },
+      "description": {
+        "zh-CN": "每日新上线独立软件、效率工具与 AI 产品榜单",
+        "en": "Daily discovery feed for new apps, dev tools, and startups",
+        "ja": "毎日リリースされる最新アプリ・開発ツール・AI サービスの発掘サイト"
+      },
+      "url": "https://www.producthunt.com",
+      "tags": [
+        "Product",
+        "Launch"
+      ],
+      "pinned": false,
+      "sortOrder": 5,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_producthunt.ico"
+    },
+    {
+      "id": "site_sspai",
+      "categoryId": "cat_daily_community",
+      "title": {
+        "zh-CN": "少数派",
+        "en": "Sspai",
+        "ja": "少数派 (Sspai)"
+      },
+      "description": {
+        "zh-CN": "数字效率工具评测、工作流分享与软硬件指南",
+        "en": "Productivity apps, workflows, and digital lifestyle guides",
+        "ja": "仕事効率化アプリやワークフロー、デジタル活用術のメディア"
+      },
+      "url": "https://sspai.com",
+      "tags": [
+        "Efficiency",
+        "Reading"
+      ],
+      "pinned": false,
+      "sortOrder": 6,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "iconUrl": "/favicons/site_sspai.ico"
+    }
+  ]
+}
