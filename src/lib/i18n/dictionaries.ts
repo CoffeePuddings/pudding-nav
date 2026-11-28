@@ -49,6 +49,10 @@ export interface Dictionary {
     navigation: string;
     accentTheme: string;
     appearance: string;
+    viewMode: string;
+    viewCard: string;
+    viewIcon: string;
+    moreActions: string;
     themeLight: string;
     themeDark: string;
     themeSystem: string;
@@ -200,6 +204,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
       navigation: "导航分类",
       accentTheme: "主题色",
       appearance: "外观",
+      viewMode: "视图模式",
+      viewCard: "卡片",
+      viewIcon: "图标",
+      moreActions: "更多操作",
       themeLight: "浅色",
       themeDark: "深色",
       themeSystem: "跟随系统",
@@ -381,6 +389,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
       navigation: "Navigation",
       accentTheme: "Accent Color",
       appearance: "Appearance",
+      viewMode: "View Mode",
+      viewCard: "Cards",
+      viewIcon: "Icons",
+      moreActions: "More actions",
       themeLight: "Light",
       themeDark: "Dark",
       themeSystem: "System",
@@ -562,6 +574,10 @@ export const dictionaries: Record<Locale, Dictionary> = {
       navigation: "ナビゲーション",
       accentTheme: "アクセントカラー",
       appearance: "外観",
+      viewMode: "表示モード",
+      viewCard: "カード",
+      viewIcon: "アイコン",
+      moreActions: "その他の操作",
       themeLight: "ライト",
       themeDark: "ダーク",
       themeSystem: "システム",

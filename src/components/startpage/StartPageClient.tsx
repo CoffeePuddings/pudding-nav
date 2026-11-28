@@ -5,11 +5,19 @@ import {
   ChevronRight,
   Compass,
   EyeOff,
+  LayoutGrid,
+  LayoutList,
   Menu,
   PanelLeftOpen,
   Pin,
 } from "lucide-react";
-import type { LocalizedText, NavDataset, NavItem } from "@/lib/data/schema";
+import type {
+  LocalizedText,
+  NavCategory,
+  NavDataset,
+  NavItem,
+  ViewMode,
+} from "@/lib/data/schema";
 import { buildCategoryTree } from "@/lib/data/category-tree";
 import { useI18n } from "@/lib/i18n/context";
 import { CategoryIcon } from "@/lib/icons";
@@ -72,8 +80,11 @@ function getServerClockSnapshot(): number | null {
   return null;
 }
 
-const BOOKMARK_GRID_CLASS =
+const BOOKMARK_CARD_GRID_CLASS =
   "grid grid-cols-1 gap-3.5 sm:gap-4 @sm:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-5";
+
+const BOOKMARK_ICON_GRID_CLASS =
+  "grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-x-1.5 gap-y-2 sm:grid-cols-[repeat(auto-fill,minmax(76px,1fr))] sm:gap-x-1.5 sm:gap-y-2.5";
 
 function extractAllLocalizedValues(text: LocalizedText | undefined): string {
   if (!text) return "";
@@ -113,6 +124,8 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     togglePin,
     setDefaultSearchEngine,
     setAccentTheme,
+    setViewMode,
+    setSectionViewMode,
     toggleSidebarCollapsed,
     exportJson,
     importJson,
@@ -272,7 +285,58 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     ? categoryTree.childrenByParent.get(selectedCategory.id) ?? []
     : [];
 
+  const getSectionViewMode = (sectionKey: string): ViewMode => {
+    const explicit = preferences.sectionViewModes?.[sectionKey];
+    if (explicit) return explicit;
+    if (sectionKey === "pinned") return "icon";
+    return preferences.viewMode;
+  };
+
+  const getBookmarkGridClass = (mode: ViewMode): string =>
+    mode === "icon" ? BOOKMARK_ICON_GRID_CLASS : BOOKMARK_CARD_GRID_CLASS;
+
+  const pinnedViewMode = getSectionViewMode("pinned");
+  const hiddenViewMode = getSectionViewMode("hidden");
+
   const viewKey = `${selectedFilter}:${isActivelyLocalSearching ? "searching" : "browse"}`;
+
+  const renderViewModeToggle = (sectionKey: string, currentMode: ViewMode) => {
+    const options = [
+      { mode: "card" as const, label: t.actions.viewCard, Icon: LayoutList },
+      { mode: "icon" as const, label: t.actions.viewIcon, Icon: LayoutGrid },
+    ];
+    return (
+      <div
+        role="group"
+        aria-label={t.actions.viewMode}
+        className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-surface p-0.5"
+      >
+        {options.map(({ mode, label, Icon }) => {
+          const active = currentMode === mode;
+          return (
+            <Tooltip key={mode}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => void setSectionViewMode(sectionKey, mode)}
+                  aria-label={label}
+                  aria-pressed={active}
+                  className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition ${
+                    active
+                      ? "bg-accent-soft text-accent-text"
+                      : "text-slate-400 hover:bg-surface-muted hover:text-foreground dark:text-slate-500"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top">{label}</TooltipContent>
+            </Tooltip>
+          );
+        })}
+      </div>
+    );
+  };
 
   const subPillClass = (active: boolean) =>
     `cursor-pointer rounded-lg px-2.5 py-1 text-xs transition ${
@@ -316,6 +380,51 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
       ))}
     </div>
   );
+
+  const renderRootCategoryHeader = (
+    category: NavCategory,
+    children: NavCategory[],
+    activeSubId: string,
+    currentMode: ViewMode
+  ) => {
+    const titleBlock = (
+      <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2.5">
+        <div className="flex items-center gap-2">
+          <CategoryIcon
+            name={category.icon}
+            className="h-4 w-4 shrink-0 text-accent-text"
+          />
+          <h2 className="text-sm font-bold tracking-wide text-foreground sm:text-base">
+            {localize(category.name)}
+          </h2>
+        </div>
+        {category.description && (
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            {localize(category.description)}
+          </span>
+        )}
+      </div>
+    );
+
+    if (children.length > 0) {
+      return (
+        <div className="space-y-2.5">
+          {titleBlock}
+          <div className="flex items-start justify-between gap-3 sm:items-center">
+            {renderSubcategoryPills(category.id, children, activeSubId)}
+            {renderViewModeToggle(category.id, currentMode)}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex items-start justify-between gap-3 sm:items-center">
+        {titleBlock}
+        {renderViewModeToggle(category.id, currentMode)}
+      </div>
+    );
+  };
 
   const isRootCategoryView =
     !isActivelyLocalSearching &&
@@ -483,25 +592,32 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
           <section key={viewKey} className="flex-1 pb-12 animate-ui-view-in">
             {selectedFilter === "hidden" ? (
               <div className="space-y-4">
-                <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2.5">
-                  <div className="flex items-center gap-2">
-                    <EyeOff className="h-4 w-4 text-accent-text" />
-                    <h2 className="text-sm font-bold tracking-wide text-foreground sm:text-base">
-                      {t.filters.hiddenSection}
-                    </h2>
+                <div className="flex items-start justify-between gap-3 sm:items-center">
+                  <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2.5">
+                    <div className="flex items-center gap-2">
+                      <EyeOff className="h-4 w-4 shrink-0 text-accent-text" />
+                      <h2 className="text-sm font-bold tracking-wide text-foreground sm:text-base">
+                        {t.filters.hiddenSection}
+                      </h2>
+                    </div>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                      {t.filters.hiddenDesc}
+                    </span>
                   </div>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                    {t.filters.hiddenDesc}
-                  </span>
+                  {renderViewModeToggle("hidden", hiddenViewMode)}
                 </div>
 
                 {filteredHiddenItems.length > 0 ? (
-                  <div className={BOOKMARK_GRID_CLASS}>
+                  <div
+                    key={`hidden-${hiddenViewMode}`}
+                    className={`${getBookmarkGridClass(hiddenViewMode)} animate-ui-view-in`}
+                  >
                     {filteredHiddenItems.map((item) => (
                       <BookmarkCard
                         key={item.id}
                         item={item}
                         openInNewTab={preferences.openInNewTab}
+                        viewMode={hiddenViewMode}
                         mode="hidden"
                         onRestore={restoreItem}
                         onPermanentDelete={(id) => {
@@ -532,18 +648,25 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                 {/* 置顶常用区 */}
                 {pinnedItems.length > 0 && (
                   <div className="space-y-3.5">
-                    <div className="flex items-center gap-2">
-                      <Pin className="h-4 w-4 text-accent-text" />
-                      <h2 className="text-sm font-bold tracking-wide text-foreground sm:text-base">
-                        {t.filters.pinnedSection}
-                      </h2>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <Pin className="h-4 w-4 text-accent-text" />
+                        <h2 className="text-sm font-bold tracking-wide text-foreground sm:text-base">
+                          {t.filters.pinnedSection}
+                        </h2>
+                      </div>
+                      {renderViewModeToggle("pinned", pinnedViewMode)}
                     </div>
-                    <div className={BOOKMARK_GRID_CLASS}>
+                    <div
+                      key={`pinned-${pinnedViewMode}`}
+                      className={`${getBookmarkGridClass(pinnedViewMode)} animate-ui-view-in`}
+                    >
                       {pinnedItems.map((item) => (
                         <BookmarkCard
                           key={`pinned-${item.id}`}
                           item={item}
                           openInNewTab={preferences.openInNewTab}
+                          viewMode={pinnedViewMode}
                           onTogglePin={togglePin}
                           onEdit={handleEditItem}
                           onHide={hideItem}
@@ -578,44 +701,27 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                       : allGroupItems.filter(
                           (item) => item.categoryId === activeSubId
                         );
+                  const groupMode = getSectionViewMode(root.id);
 
                   return (
                     <div key={root.id} className="space-y-3.5">
-                      <div className="space-y-2.5">
-                        <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2.5">
-                          <div className="flex items-center gap-2">
-                            <CategoryIcon
-                              name={root.icon}
-                              className="h-4 w-4 text-accent-text"
-                            />
-                            <h2 className="text-sm font-bold tracking-wide text-foreground sm:text-base">
-                              {localize(root.name)}
-                            </h2>
-                          </div>
-                          {root.description && (
-                            <span className="text-xs text-slate-500 dark:text-slate-400">
-                              {localize(root.description)}
-                            </span>
-                          )}
-                        </div>
-
-                        {children.length > 0 &&
-                          renderSubcategoryPills(
-                            root.id,
-                            children,
-                            activeSubId
-                          )}
-                      </div>
+                      {renderRootCategoryHeader(
+                        root,
+                        children,
+                        activeSubId,
+                        groupMode
+                      )}
 
                       <div
-                        key={`${root.id}-${activeSubId}`}
-                        className={`${BOOKMARK_GRID_CLASS} animate-ui-view-in`}
+                        key={`${root.id}-${activeSubId}-${groupMode}`}
+                        className={`${getBookmarkGridClass(groupMode)} animate-ui-view-in`}
                       >
                         {displayItems.map((item) => (
                           <BookmarkCard
                             key={item.id}
                             item={item}
                             openInNewTab={preferences.openInNewTab}
+                            viewMode={groupMode}
                             onTogglePin={togglePin}
                             onEdit={handleEditItem}
                             onHide={hideItem}
@@ -626,74 +732,29 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                   );
                 })}
               </div>
-            ) : !isActivelyLocalSearching && selectedCategory ? (
+            ) : !isActivelyLocalSearching && selectedFilter === "pinned" ? (
               <div className="space-y-4">
-                {/* 选中一级/二级分类时的标题、面包屑与原地子分类色块切换栏 */}
-                <div className="space-y-2.5">
-                  {selectedParent ? (
-                    <div className="flex flex-wrap items-center gap-1.5 text-sm sm:text-base">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedFilter(selectedParent.id)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-500 transition hover:text-accent-text dark:text-slate-400"
-                      >
-                        <CategoryIcon
-                          name={selectedParent.icon}
-                          className="h-4 w-4 text-accent-text"
-                        />
-                        <span>{localize(selectedParent.name)}</span>
-                      </button>
-                      <ChevronRight className="h-4 w-4 text-slate-400" />
-                      <h2 className="font-bold tracking-wide text-foreground">
-                        {localize(selectedCategory.name)}
-                      </h2>
-                      {selectedCategory.description && (
-                        <span className="text-xs text-slate-500 dark:text-slate-400 sm:ml-1.5">
-                          {localize(selectedCategory.description)}
-                        </span>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2.5">
-                      <div className="flex items-center gap-2">
-                        <CategoryIcon
-                          name={selectedCategory.icon}
-                          className="h-4 w-4 text-accent-text"
-                        />
-                        <h2 className="text-sm font-bold tracking-wide text-foreground sm:text-base">
-                          {localize(selectedCategory.name)}
-                        </h2>
-                      </div>
-                      {selectedCategory.description && (
-                        <span className="text-xs text-slate-500 dark:text-slate-400">
-                          {localize(selectedCategory.description)}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {isRootCategoryView &&
-                    renderSubcategoryPills(
-                      selectedCategory.id,
-                      selectedCategoryChildren,
-                      activeRootSubId
-                    )}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Pin className="h-4 w-4 text-accent-text" />
+                    <h2 className="text-sm font-bold tracking-wide text-foreground sm:text-base">
+                      {t.filters.pinnedSection}
+                    </h2>
+                  </div>
+                  {renderViewModeToggle("pinned", pinnedViewMode)}
                 </div>
 
-                {displayedCategoryItems.length > 0 ? (
+                {filteredItems.length > 0 ? (
                   <div
-                    key={
-                      isRootCategoryView
-                        ? `${selectedCategory.id}-${activeRootSubId}`
-                        : selectedCategory.id
-                    }
-                    className={`${BOOKMARK_GRID_CLASS} animate-ui-view-in`}
+                    key={`pinned-only-${pinnedViewMode}`}
+                    className={`${getBookmarkGridClass(pinnedViewMode)} animate-ui-view-in`}
                   >
-                    {displayedCategoryItems.map((item) => (
+                    {filteredItems.map((item) => (
                       <BookmarkCard
                         key={item.id}
                         item={item}
                         openInNewTab={preferences.openInNewTab}
+                        viewMode={pinnedViewMode}
                         onTogglePin={togglePin}
                         onEdit={handleEditItem}
                         onHide={hideItem}
@@ -704,13 +765,90 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                   emptyState
                 )}
               </div>
+            ) : !isActivelyLocalSearching && selectedCategory ? (
+              (() => {
+                const selectedSectionKey = selectedParent
+                  ? selectedParent.id
+                  : selectedCategory.id;
+                const selectedSectionMode =
+                  getSectionViewMode(selectedSectionKey);
+
+                return (
+                  <div className="space-y-4">
+                    {/* 选中一级/二级分类时的标题、面包屑与原地子分类色块切换栏 */}
+                    {selectedParent ? (
+                      <div className="flex items-start justify-between gap-3 sm:items-center">
+                        <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm sm:text-base">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedFilter(selectedParent.id)}
+                            className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-500 transition hover:text-accent-text dark:text-slate-400"
+                          >
+                            <CategoryIcon
+                              name={selectedParent.icon}
+                              className="h-4 w-4 text-accent-text"
+                            />
+                            <span>{localize(selectedParent.name)}</span>
+                          </button>
+                          <ChevronRight className="h-4 w-4 text-slate-400" />
+                          <h2 className="font-bold tracking-wide text-foreground">
+                            {localize(selectedCategory.name)}
+                          </h2>
+                          {selectedCategory.description && (
+                            <span className="text-xs text-slate-500 dark:text-slate-400 sm:ml-1.5">
+                              {localize(selectedCategory.description)}
+                            </span>
+                          )}
+                        </div>
+                        {renderViewModeToggle(
+                          selectedParent.id,
+                          selectedSectionMode
+                        )}
+                      </div>
+                    ) : (
+                      renderRootCategoryHeader(
+                        selectedCategory,
+                        selectedCategoryChildren,
+                        activeRootSubId,
+                        selectedSectionMode
+                      )
+                    )}
+
+                    {displayedCategoryItems.length > 0 ? (
+                      <div
+                        key={
+                          isRootCategoryView
+                            ? `${selectedCategory.id}-${activeRootSubId}-${selectedSectionMode}`
+                            : `${selectedCategory.id}-${selectedSectionMode}`
+                        }
+                        className={`${getBookmarkGridClass(selectedSectionMode)} animate-ui-view-in`}
+                      >
+                        {displayedCategoryItems.map((item) => (
+                          <BookmarkCard
+                            key={item.id}
+                            item={item}
+                            openInNewTab={preferences.openInNewTab}
+                            viewMode={selectedSectionMode}
+                            onTogglePin={togglePin}
+                            onEdit={handleEditItem}
+                            onHide={hideItem}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      emptyState
+                    )}
+                  </div>
+                );
+              })()
             ) : filteredItems.length > 0 ? (
-              <div className={BOOKMARK_GRID_CLASS}>
+              <div className={getBookmarkGridClass(preferences.viewMode)}>
                 {filteredItems.map((item) => (
                   <BookmarkCard
                     key={item.id}
                     item={item}
                     openInNewTab={preferences.openInNewTab}
+                    viewMode={preferences.viewMode}
                     onTogglePin={togglePin}
                     onEdit={handleEditItem}
                     onHide={hideItem}
@@ -734,6 +872,8 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
       <FloatingActionDock
         accentTheme={preferences.accentTheme}
         onAccentChange={setAccentTheme}
+        viewMode={preferences.viewMode}
+        onViewModeChange={setViewMode}
         onOpenAddModal={handleOpenAddModal}
         onOpenManageCategories={() => setIsManageCategoriesOpen(true)}
         onOpenMigrationModal={() => setIsMigrationOpen(true)}

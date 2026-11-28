@@ -12,6 +12,7 @@ import {
   type SearchEngineId,
   type UpdateNavItemInput,
   type UserPreferences,
+  type ViewMode,
 } from "@/lib/data/schema";
 import { StaticHybridNavRepository } from "@/lib/data/repository";
 import { serializeDataset } from "@/lib/data/migration";
@@ -154,6 +155,29 @@ export function useNavStore(initialSeed: NavDataset) {
     [updatePreferences]
   );
 
+  const setViewMode = useCallback(
+    async (viewMode: ViewMode) => {
+      await updatePreferences({
+        viewMode,
+        sectionViewModes: { pinned: viewMode },
+      });
+    },
+    [updatePreferences]
+  );
+
+  const setSectionViewMode = useCallback(
+    async (sectionKey: string, mode: ViewMode) => {
+      const current = dataset.preferences?.sectionViewModes ?? {};
+      await updatePreferences({
+        sectionViewModes: {
+          ...current,
+          [sectionKey]: mode,
+        },
+      });
+    },
+    [dataset.preferences?.sectionViewModes, updatePreferences]
+  );
+
   const toggleSidebarCollapsed = useCallback(async () => {
     const current = dataset.preferences?.sidebarCollapsed ?? false;
     await updatePreferences({ sidebarCollapsed: !current });
@@ -197,6 +221,8 @@ export function useNavStore(initialSeed: NavDataset) {
     setDefaultSearchEngine,
     setAccentTheme,
     setSidebarCollapsed,
+    setViewMode,
+    setSectionViewMode,
     toggleSidebarCollapsed,
     exportJson,
     importJson,

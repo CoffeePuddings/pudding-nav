@@ -271,6 +271,12 @@ export class StaticHybridNavRepository implements NavRepository {
       (cat) => !deletedIds.has(cat.id)
     );
 
+    if (overlay.preferences.sectionViewModes) {
+      for (const deletedId of deletedIds) {
+        delete overlay.preferences.sectionViewModes[deletedId];
+      }
+    }
+
     const remainingCategories = this.buildMergedCategories(overlay);
     const fallbackCategoryId = target.parentId
       ? (remainingCategories.find((cat) => cat.id === target.parentId)?.id ??

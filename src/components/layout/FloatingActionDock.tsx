@@ -7,13 +7,19 @@ import {
   Check,
   DatabaseBackup,
   FolderPlus,
+  LayoutGrid,
+  LayoutList,
   Monitor,
   Moon,
   Plus,
   Settings,
   Sun,
 } from "lucide-react";
-import { ACCENT_THEMES, type AccentTheme } from "@/lib/data/schema";
+import {
+  ACCENT_THEMES,
+  type AccentTheme,
+  type ViewMode,
+} from "@/lib/data/schema";
 import { GITHUB_REPO_URL } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/context";
 import { SearchEngineIcon } from "@/components/icons/SearchEngineIcon";
@@ -32,6 +38,8 @@ import { LanguageMenu } from "./LanguageMenu";
 interface FloatingActionDockProps {
   accentTheme: AccentTheme;
   onAccentChange: (accent: AccentTheme) => void;
+  viewMode: ViewMode;
+  onViewModeChange: (mode: ViewMode) => void;
   onOpenAddModal: () => void;
   onOpenManageCategories: () => void;
   onOpenMigrationModal: () => void;
@@ -86,6 +94,8 @@ const DOCK_BUTTON_CLASS =
 export function FloatingActionDock({
   accentTheme,
   onAccentChange,
+  viewMode,
+  onViewModeChange,
   onOpenAddModal,
   onOpenManageCategories,
   onOpenMigrationModal,
@@ -112,6 +122,11 @@ export function FloatingActionDock({
     { id: "light", label: t.actions.themeLight, Icon: Sun },
     { id: "dark", label: t.actions.themeDark, Icon: Moon },
     { id: "system", label: t.actions.themeSystem, Icon: Monitor },
+  ] as const;
+
+  const viewModeOptions = [
+    { id: "card", label: t.actions.viewCard, Icon: LayoutList },
+    { id: "icon", label: t.actions.viewIcon, Icon: LayoutGrid },
   ] as const;
 
   return (
@@ -212,6 +227,38 @@ export function FloatingActionDock({
               <DatabaseBackup className="h-4 w-4 shrink-0" />
               <span className="truncate">{t.actions.dataMigration}</span>
             </button>
+          </div>
+
+          {/* 视图模式（2 段式切换条） */}
+          <div className="space-y-1.5">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+              {t.actions.viewMode}
+            </p>
+            <div
+              role="group"
+              aria-label={t.actions.viewMode}
+              className="grid grid-cols-2 gap-1 rounded-xl bg-surface-muted p-1"
+            >
+              {viewModeOptions.map(({ id, label, Icon }) => {
+                const isActive = viewMode === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => onViewModeChange(id)}
+                    aria-pressed={isActive}
+                    className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium transition ${
+                      isActive
+                        ? "bg-surface text-accent-text shadow-xs"
+                        : "text-slate-600 hover:text-foreground dark:text-slate-400"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* 外观显示（3 段式切换条） */}

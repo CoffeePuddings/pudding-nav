@@ -24,6 +24,9 @@ export type LocalizedText = z.infer<typeof LocalizedTextSchema>;
 export const VisibilitySchema = z.enum(["public", "private"]);
 export type Visibility = z.infer<typeof VisibilitySchema>;
 
+export const ViewModeSchema = z.enum(["card", "icon"]);
+export type ViewMode = z.infer<typeof ViewModeSchema>;
+
 export const SearchEngineIdSchema = z.enum([
   "local",
   "google",
@@ -122,6 +125,8 @@ export const UserPreferencesSchema = z.object({
   deletedPublicItemIds: z.array(z.string()).default([]),
   accentTheme: AccentThemeSchema.default("sky"),
   sidebarCollapsed: z.boolean().default(false),
+  viewMode: ViewModeSchema.default("card"),
+  sectionViewModes: z.record(z.string(), ViewModeSchema).default({}),
 });
 
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>;
@@ -157,6 +162,8 @@ export const LocalOverlaySchema = z.object({
     deletedPublicItemIds: [],
     accentTheme: "sky",
     sidebarCollapsed: false,
+    viewMode: "card",
+    sectionViewModes: {},
   }),
 });
 
@@ -200,4 +207,6 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   deletedPublicItemIds: [],
   accentTheme: "sky",
   sidebarCollapsed: false,
+  viewMode: "card",
+  sectionViewModes: {},
 };

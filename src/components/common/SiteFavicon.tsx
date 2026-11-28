@@ -12,7 +12,7 @@ interface SiteFaviconProps {
   url: string;
   title: string;
   iconUrl?: string;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   className?: string;
 }
 
@@ -97,9 +97,15 @@ function isPrivateOrLocalHost(hostname: string): boolean {
 interface FaviconImageProps {
   candidates: string[];
   initial: string;
-  size: "sm" | "md";
+  size: "sm" | "md" | "lg";
   className?: string;
 }
+
+const SIZE_CLASSES: Record<"sm" | "md" | "lg", string> = {
+  sm: "h-8 w-8 rounded-lg text-xs",
+  md: "h-10 w-10 rounded-xl text-sm",
+  lg: "h-12 w-12 rounded-2xl text-base",
+};
 
 function FaviconImage({
   candidates,
@@ -139,8 +145,7 @@ function FaviconImage({
     };
   }, [currentSrc]);
 
-  const containerSizeClass =
-    size === "sm" ? "h-8 w-8 rounded-lg text-xs" : "h-10 w-10 rounded-xl text-sm";
+  const containerSizeClass = SIZE_CLASSES[size];
 
   return (
     <div
