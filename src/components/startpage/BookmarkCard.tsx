@@ -53,8 +53,10 @@ const ACTION_BUTTON_BASE_CLASS =
 
 const ACTION_ICON_CLASS = "h-3.5 w-3.5 shrink-0";
 
+const ICON_MENU_ICON_CLASS = "h-3 w-3 shrink-0";
+
 const ICON_MENU_ITEM_BASE_CLASS =
-  "group/btn inline-flex h-7 cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-surface px-2 text-xs font-medium shadow-md shadow-slate-900/10 transition-all duration-[280ms] ease-[var(--ease-spring-bouncy)] active:scale-95 sm:h-8 dark:border-white/12 dark:shadow-black/45";
+  "group/btn inline-flex h-6 cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-surface px-1.5 text-[11px] font-medium shadow-md shadow-slate-900/10 transition-all duration-[280ms] ease-[var(--ease-spring-bouncy)] active:scale-95 sm:h-7 sm:px-2 dark:border-white/12 dark:shadow-black/45";
 
 function ActionButtonLabel({
   label,
@@ -65,7 +67,7 @@ function ActionButtonLabel({
 }) {
   if (alwaysShowOnMobile) {
     return (
-      <span className="ml-1.5 whitespace-nowrap sm:ml-0 sm:grid sm:grid-cols-[0fr] sm:opacity-0 sm:transition-[grid-template-columns,opacity,margin] sm:duration-[220ms] sm:ease-[var(--ease-out-expo)] sm:group-hover/btn:ml-1.5 sm:group-hover/btn:grid-cols-[1fr] sm:group-hover/btn:opacity-100 sm:group-focus-visible/btn:ml-1.5 sm:group-focus-visible/btn:grid-cols-[1fr] sm:group-focus-visible/btn:opacity-100">
+      <span className="ml-1 whitespace-nowrap sm:ml-0 sm:grid sm:grid-cols-[0fr] sm:opacity-0 sm:transition-[grid-template-columns,opacity,margin] sm:duration-[220ms] sm:ease-[var(--ease-out-expo)] sm:group-hover/btn:ml-1 sm:group-hover/btn:grid-cols-[1fr] sm:group-hover/btn:opacity-100 sm:group-focus-visible/btn:ml-1 sm:group-focus-visible/btn:grid-cols-[1fr] sm:group-focus-visible/btn:opacity-100">
         <span className="overflow-hidden whitespace-nowrap">{label}</span>
       </span>
     );
@@ -162,18 +164,17 @@ export function BookmarkCard({
     const iconCardContent = (
       <div
         ref={iconTileRef}
-        className={`group relative flex flex-col items-center px-0.5 py-1 text-center ${
+        className={`group relative flex flex-col items-center px-0.5 py-1 text-center transition-all duration-[320ms] ease-[var(--ease-spring-bouncy)] hover:-translate-y-1.5 hover:scale-[1.05] has-[>a:active]:translate-y-0 has-[>a:active]:scale-[0.96] has-[>a:active]:duration-100 ${
           menuOpen ? "z-40" : "hover:z-30 focus-within:z-30"
         }`}
       >
-        <div className="relative h-12 w-12">
-          <a
-            href={item.url}
-            target={openInNewTab ? "_blank" : "_self"}
-            rel={openInNewTab ? "noopener noreferrer" : undefined}
-            aria-label={title}
-            className="relative flex h-full w-full items-center justify-center rounded-xl bg-surface p-1.5 shadow-xs shadow-slate-900/[0.06] outline-none transition-all duration-[320ms] ease-[var(--ease-spring-bouncy)] group-hover:-translate-y-1.5 group-hover:scale-[1.06] group-hover:shadow-md group-hover:shadow-slate-900/[0.1] active:translate-y-0 active:scale-95 active:duration-100 group-has-[>a:active]:translate-y-0 group-has-[>a:active]:scale-95 group-has-[>a:active]:duration-100 dark:shadow-black/35 dark:group-hover:shadow-black/50"
-          >
+        <a
+          href={item.url}
+          target={openInNewTab ? "_blank" : "_self"}
+          rel={openInNewTab ? "noopener noreferrer" : undefined}
+          className="flex w-full min-w-0 flex-col items-center outline-none"
+        >
+          <div className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-surface p-1.5 shadow-xs shadow-slate-900/[0.06] transition-shadow duration-200 group-hover:shadow-md group-hover:shadow-slate-900/[0.1] dark:shadow-black/35 dark:group-hover:shadow-black/50">
             <SiteFavicon
               size="md"
               url={item.url}
@@ -189,30 +190,34 @@ export function BookmarkCard({
                 <Lock className="h-2.5 w-2.5" />
               </span>
             )}
-          </a>
+          </div>
+          <h3 className="mt-2 w-full truncate text-xs font-medium text-foreground transition group-hover:text-accent-text">
+            {title}
+          </h3>
+        </a>
 
-          <button
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-hidden={menuOpen}
-            tabIndex={menuOpen ? -1 : 0}
-            aria-expanded={menuOpen}
-            aria-haspopup="menu"
-            aria-label={t.actions.moreActions}
-            className={`absolute -top-2.5 -right-2.5 z-20 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-surface text-xs font-medium shadow-md shadow-slate-900/10 transition-all duration-[280ms] ease-[var(--ease-spring-bouncy)] active:scale-95 sm:h-8 sm:w-8 dark:border-white/12 dark:shadow-black/45 ${
-              menuOpen
-                ? "pointer-events-none scale-75 opacity-0"
-                : "pointer-events-auto sm:pointer-events-none sm:group-hover:pointer-events-auto sm:group-focus-within:pointer-events-auto text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300 sm:-translate-y-2 sm:scale-75 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:scale-100 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:scale-100 sm:group-focus-within:opacity-100"
-            }`}
-          >
-            <MoreHorizontal className={ACTION_ICON_CLASS} />
-          </button>
+        <button
+          type="button"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-hidden={menuOpen}
+          tabIndex={menuOpen ? -1 : 0}
+          aria-expanded={menuOpen}
+          aria-haspopup="menu"
+          aria-label={t.actions.moreActions}
+          className={`absolute -top-1.5 right-0 z-20 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-surface text-[11px] font-medium shadow-md shadow-slate-900/10 transition-all duration-[280ms] ease-[var(--ease-spring-bouncy)] active:scale-95 sm:h-7 sm:w-7 dark:border-white/12 dark:shadow-black/45 ${
+            menuOpen
+              ? "pointer-events-none scale-75 opacity-0"
+              : "pointer-events-auto sm:pointer-events-none sm:group-hover:pointer-events-auto sm:group-focus-within:pointer-events-auto text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300 sm:-translate-y-2 sm:scale-75 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:scale-100 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:scale-100 sm:group-focus-within:opacity-100"
+          }`}
+        >
+          <MoreHorizontal className={ICON_MENU_ICON_CLASS} />
+        </button>
 
-          <div
-            role="menu"
-            aria-hidden={!menuOpen}
-            className="pointer-events-none absolute -top-2.5 -right-2.5 z-20 flex flex-col items-end gap-1.5"
-          >
+        <div
+          role="menu"
+          aria-hidden={!menuOpen}
+          className="pointer-events-none absolute -top-1.5 right-0 z-20 flex flex-col items-end gap-1"
+        >
             {mode === "hidden" ? (
               <>
                 <button
@@ -229,7 +234,7 @@ export function BookmarkCard({
                       : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
                   }`}
                 >
-                  <RotateCcw className={ACTION_ICON_CLASS} />
+                  <RotateCcw className={ICON_MENU_ICON_CLASS} />
                   <ActionButtonLabel
                     label={t.actions.restoreItem}
                     alwaysShowOnMobile
@@ -250,7 +255,7 @@ export function BookmarkCard({
                       : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
                   }`}
                 >
-                  <Trash2 className={ACTION_ICON_CLASS} />
+                  <Trash2 className={ICON_MENU_ICON_CLASS} />
                   <ActionButtonLabel
                     label={t.actions.permanentDelete}
                     alwaysShowOnMobile
@@ -277,7 +282,7 @@ export function BookmarkCard({
                       : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
                   }`}
                 >
-                  <Pin className={ACTION_ICON_CLASS} />
+                  <Pin className={ICON_MENU_ICON_CLASS} />
                   <ActionButtonLabel label={pinLabel} alwaysShowOnMobile />
                 </button>
 
@@ -295,7 +300,7 @@ export function BookmarkCard({
                       : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
                   }`}
                 >
-                  <Pencil className={ACTION_ICON_CLASS} />
+                  <Pencil className={ICON_MENU_ICON_CLASS} />
                   <ActionButtonLabel
                     label={t.actions.editItem}
                     alwaysShowOnMobile
@@ -316,7 +321,7 @@ export function BookmarkCard({
                       : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
                   }`}
                 >
-                  <EyeOff className={ACTION_ICON_CLASS} />
+                  <EyeOff className={ICON_MENU_ICON_CLASS} />
                   <ActionButtonLabel
                     label={t.actions.hideItem}
                     alwaysShowOnMobile
@@ -324,17 +329,7 @@ export function BookmarkCard({
                 </button>
               </>
             )}
-          </div>
         </div>
-
-        <a
-          href={item.url}
-          target={openInNewTab ? "_blank" : "_self"}
-          rel={openInNewTab ? "noopener noreferrer" : undefined}
-          className="mt-2 w-full truncate text-xs font-medium text-foreground outline-none transition group-hover:text-accent-text"
-        >
-          {title}
-        </a>
       </div>
     );
 
