@@ -166,6 +166,7 @@ function FaviconImage({
           ref={imgRef}
           src={currentSrc}
           alt=""
+          draggable={false}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"

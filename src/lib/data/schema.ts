@@ -8,15 +8,20 @@ import { z } from "zod";
 export const SCHEMA_VERSION = 1 as const;
 
 /**
- * 支持多语言文本（静态/公开内容可配置中/英/日）或纯字符串（个人临时添加的快捷书签）。
+ * 支持多语言文本（静态/公开内容或用户自定义多语言，至少填写一种语言）或纯字符串。
  */
 export const LocalizedTextSchema = z.union([
   z.string().min(1),
-  z.object({
-    "zh-CN": z.string().min(1),
-    en: z.string().min(1),
-    ja: z.string().min(1).optional(),
-  }),
+  z
+    .object({
+      "zh-CN": z.string().min(1).optional(),
+      en: z.string().min(1).optional(),
+      ja: z.string().min(1).optional(),
+    })
+    .refine(
+      (val) => Boolean(val["zh-CN"] || val.en || val.ja),
+      "At least one localized value is required"
+    ),
 ]);
 
 export type LocalizedText = z.infer<typeof LocalizedTextSchema>;
@@ -127,6 +132,7 @@ export const UserPreferencesSchema = z.object({
   sidebarCollapsed: z.boolean().default(false),
   viewMode: ViewModeSchema.default("card"),
   sectionViewModes: z.record(z.string(), ViewModeSchema).default({}),
+  pinnedOrder: z.array(z.string()).default([]),
 });
 
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>;
@@ -150,6 +156,7 @@ export const LocalOverlaySchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   updatedAt: z.string().datetime(),
   customCategories: z.array(NavCategorySchema).default([]),
+  categoryOverrides: z.record(z.string(), NavCategorySchema).default({}),
   customItems: z.array(NavItemSchema).default([]),
   itemOverrides: z.record(z.string(), NavItemSchema).default({}),
   pinnedOverrides: z.record(z.string(), z.boolean()).default({}),
@@ -164,6 +171,7 @@ export const LocalOverlaySchema = z.object({
     sidebarCollapsed: false,
     viewMode: "card",
     sectionViewModes: {},
+    pinnedOrder: [],
   }),
 });
 
@@ -174,7 +182,16 @@ export interface CreateNavCategoryInput {
   description?: LocalizedText;
   parentId?: string;
   icon?: string;
+  sortOrder?: number;
   visibility?: Visibility;
+}
+
+export interface UpdateNavCategoryInput {
+  name: LocalizedText;
+  description?: LocalizedText;
+  parentId?: string;
+  icon?: string;
+  sortOrder?: number;
 }
 
 export interface CreateNavItemInput {
@@ -185,6 +202,7 @@ export interface CreateNavItemInput {
   iconUrl?: string;
   tags?: string[];
   pinned?: boolean;
+  sortOrder?: number;
   visibility?: Visibility;
 }
 
@@ -196,6 +214,7 @@ export interface UpdateNavItemInput {
   iconUrl?: string;
   tags?: string[];
   pinned?: boolean;
+  sortOrder?: number;
 }
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
@@ -209,4 +228,5 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   sidebarCollapsed: false,
   viewMode: "card",
   sectionViewModes: {},
+  pinnedOrder: [],
 };

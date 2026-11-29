@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import {
   EyeOff,
+  GripVertical,
   Lock,
   MoreHorizontal,
   Pencil,
@@ -24,6 +25,15 @@ interface BookmarkCardProps {
   openInNewTab: boolean;
   viewMode?: ViewMode;
   mode?: "normal" | "hidden";
+  sortMode?: boolean;
+  isDragging?: boolean;
+  isDragOver?: boolean;
+  dragRef?: (node: HTMLElement | null) => void;
+  onDragStart?: (event: DragEvent<HTMLDivElement>) => void;
+  onDragOver?: (event: DragEvent<HTMLDivElement>) => void;
+  onDragLeave?: () => void;
+  onDrop?: (event: DragEvent<HTMLDivElement>) => void;
+  onDragEnd?: () => void;
   onTogglePin?: (id: string) => void;
   onEdit?: (item: NavItem) => void;
   onHide?: (id: string) => void;
@@ -85,6 +95,15 @@ export function BookmarkCard({
   openInNewTab,
   viewMode = "card",
   mode = "normal",
+  sortMode = false,
+  isDragging = false,
+  isDragOver = false,
+  dragRef,
+  onDragStart,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onDragEnd,
   onTogglePin,
   onEdit,
   onHide,
@@ -163,16 +182,39 @@ export function BookmarkCard({
   if (viewMode === "icon") {
     const iconCardContent = (
       <div
-        ref={iconTileRef}
-        className={`group relative flex flex-col items-center px-0.5 py-1 text-center transition-all duration-[320ms] ease-[var(--ease-spring-bouncy)] hover:-translate-y-1.5 hover:scale-[1.05] has-[>a:active]:translate-y-0 has-[>a:active]:scale-[0.96] has-[>a:active]:duration-100 ${
-          menuOpen ? "z-40" : "hover:z-30 focus-within:z-30"
-        }`}
+        ref={(node) => {
+          iconTileRef.current = node;
+          dragRef?.(node);
+        }}
+        draggable={sortMode}
+        onDragStart={sortMode ? onDragStart : undefined}
+        onDragOver={sortMode ? onDragOver : undefined}
+        onDragLeave={sortMode ? onDragLeave : undefined}
+        onDrop={sortMode ? onDrop : undefined}
+        onDragEnd={sortMode ? onDragEnd : undefined}
+        className={`group relative flex flex-col items-center rounded-xl px-0.5 py-1 text-center ${
+          sortMode
+            ? "cursor-grab select-none transition-colors duration-150 active:cursor-grabbing"
+            : "transition-all duration-[320ms] ease-[var(--ease-spring-bouncy)] hover:-translate-y-1.5 hover:scale-[1.05] has-[>a:active]:translate-y-0 has-[>a:active]:scale-[0.96] has-[>a:active]:duration-100"
+        } ${
+          isDragging
+            ? "bg-accent-soft/35 opacity-35 ring-2 ring-accent/45"
+            : ""
+        } ${
+          isDragOver ? "bg-accent-soft/40 ring-2 ring-accent/65" : ""
+        } ${menuOpen ? "z-40" : "hover:z-30 focus-within:z-30"}`}
       >
         <a
           href={item.url}
           target={openInNewTab ? "_blank" : "_self"}
           rel={openInNewTab ? "noopener noreferrer" : undefined}
-          className="flex w-full min-w-0 flex-col items-center outline-none"
+          draggable={false}
+          onClick={(e) => {
+            if (sortMode) e.preventDefault();
+          }}
+          className={`flex w-full min-w-0 flex-col items-center outline-none ${
+            sortMode ? "pointer-events-none" : ""
+          }`}
         >
           <div className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-surface p-1.5 shadow-xs shadow-slate-900/[0.06] transition-shadow duration-200 group-hover:shadow-md group-hover:shadow-slate-900/[0.1] dark:shadow-black/35 dark:group-hover:shadow-black/50">
             <SiteFavicon
@@ -182,12 +224,20 @@ export function BookmarkCard({
               iconUrl={item.iconUrl}
               className="h-full w-full rounded-lg"
             />
-            {isPrivate && (
+            {isPrivate && !sortMode && (
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-1 -left-1 flex h-4 w-4 scale-75 items-center justify-center rounded-full bg-accent-soft text-accent-text opacity-0 shadow-xs transition-all duration-200 ease-[var(--ease-spring-bouncy)] group-hover:scale-100 group-hover:opacity-100 group-focus-within:scale-100 group-focus-within:opacity-100"
               >
                 <Lock className="h-2.5 w-2.5" />
+              </span>
+            )}
+            {sortMode && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white shadow-xs"
+              >
+                <GripVertical className="h-3 w-3" />
               </span>
             )}
           </div>
@@ -196,144 +246,148 @@ export function BookmarkCard({
           </h3>
         </a>
 
-        <button
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-hidden={menuOpen}
-          tabIndex={menuOpen ? -1 : 0}
-          aria-expanded={menuOpen}
-          aria-haspopup="menu"
-          aria-label={t.actions.moreActions}
-          className={`absolute -top-1.5 right-0 z-20 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-surface text-[11px] font-medium shadow-md shadow-slate-900/10 transition-all duration-[280ms] ease-[var(--ease-spring-bouncy)] active:scale-95 sm:h-7 sm:w-7 dark:border-white/12 dark:shadow-black/45 ${
-            menuOpen
-              ? "pointer-events-none scale-75 opacity-0"
-              : "pointer-events-auto sm:pointer-events-none sm:group-hover:pointer-events-auto sm:group-focus-within:pointer-events-auto text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300 sm:-translate-y-2 sm:scale-75 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:scale-100 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:scale-100 sm:group-focus-within:opacity-100"
-          }`}
-        >
-          <MoreHorizontal className={ICON_MENU_ICON_CLASS} />
-        </button>
+        {!sortMode && (
+          <>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-hidden={menuOpen}
+              tabIndex={menuOpen ? -1 : 0}
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              aria-label={t.actions.moreActions}
+              className={`absolute -top-1.5 right-0 z-20 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-surface text-[11px] font-medium shadow-md shadow-slate-900/10 transition-all duration-[280ms] ease-[var(--ease-spring-bouncy)] active:scale-95 sm:h-7 sm:w-7 dark:border-white/12 dark:shadow-black/45 ${
+                menuOpen
+                  ? "pointer-events-none scale-75 opacity-0"
+                  : "pointer-events-auto sm:pointer-events-none sm:group-hover:pointer-events-auto sm:group-focus-within:pointer-events-auto text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300 sm:-translate-y-2 sm:scale-75 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:scale-100 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:scale-100 sm:group-focus-within:opacity-100"
+              }`}
+            >
+              <MoreHorizontal className={ICON_MENU_ICON_CLASS} />
+            </button>
 
-        <div
-          role="menu"
-          aria-hidden={!menuOpen}
-          className="pointer-events-none absolute -top-1.5 right-0 z-20 flex flex-col items-end gap-1"
-        >
-            {mode === "hidden" ? (
-              <>
-                <button
-                  type="button"
-                  role="menuitem"
-                  tabIndex={menuOpen ? 0 : -1}
-                  onClick={() => {
-                    onRestore?.(item.id);
-                    setMenuOpen(false);
-                  }}
-                  className={`${ICON_MENU_ITEM_BASE_CLASS} text-slate-500 hover:bg-accent-soft hover:text-accent-text dark:text-slate-300 ${
-                    menuOpen
-                      ? "pointer-events-auto translate-y-0 scale-100 opacity-100 delay-0"
-                      : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
-                  }`}
-                >
-                  <RotateCcw className={ICON_MENU_ICON_CLASS} />
-                  <ActionButtonLabel
-                    label={t.actions.restoreItem}
-                    alwaysShowOnMobile
-                  />
-                </button>
+            <div
+              role="menu"
+              aria-hidden={!menuOpen}
+              className="pointer-events-none absolute -top-1.5 right-0 z-20 flex flex-col items-end gap-1"
+            >
+              {mode === "hidden" ? (
+                <>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    tabIndex={menuOpen ? 0 : -1}
+                    onClick={() => {
+                      onRestore?.(item.id);
+                      setMenuOpen(false);
+                    }}
+                    className={`${ICON_MENU_ITEM_BASE_CLASS} text-slate-500 hover:bg-accent-soft hover:text-accent-text dark:text-slate-300 ${
+                      menuOpen
+                        ? "pointer-events-auto translate-y-0 scale-100 opacity-100 delay-0"
+                        : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
+                    }`}
+                  >
+                    <RotateCcw className={ICON_MENU_ICON_CLASS} />
+                    <ActionButtonLabel
+                      label={t.actions.restoreItem}
+                      alwaysShowOnMobile
+                    />
+                  </button>
 
-                <button
-                  type="button"
-                  role="menuitem"
-                  tabIndex={menuOpen ? 0 : -1}
-                  onClick={() => {
-                    onPermanentDelete?.(item.id);
-                    setMenuOpen(false);
-                  }}
-                  className={`${ICON_MENU_ITEM_BASE_CLASS} text-slate-500 hover:bg-red-500/12 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400 ${
-                    menuOpen
-                      ? "pointer-events-auto translate-y-0 scale-100 opacity-100 delay-[50ms]"
-                      : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
-                  }`}
-                >
-                  <Trash2 className={ICON_MENU_ICON_CLASS} />
-                  <ActionButtonLabel
-                    label={t.actions.permanentDelete}
-                    alwaysShowOnMobile
-                  />
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  role="menuitem"
-                  tabIndex={menuOpen ? 0 : -1}
-                  onClick={() => {
-                    onTogglePin?.(item.id);
-                    setMenuOpen(false);
-                  }}
-                  className={`${ICON_MENU_ITEM_BASE_CLASS} ${
-                    item.pinned
-                      ? "border-accent/35 bg-accent-soft text-accent-text dark:border-accent/35"
-                      : "text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300"
-                  } ${
-                    menuOpen
-                      ? "pointer-events-auto translate-y-0 scale-100 opacity-100 delay-0"
-                      : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
-                  }`}
-                >
-                  <Pin className={ICON_MENU_ICON_CLASS} />
-                  <ActionButtonLabel label={pinLabel} alwaysShowOnMobile />
-                </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    tabIndex={menuOpen ? 0 : -1}
+                    onClick={() => {
+                      onPermanentDelete?.(item.id);
+                      setMenuOpen(false);
+                    }}
+                    className={`${ICON_MENU_ITEM_BASE_CLASS} text-slate-500 hover:bg-red-500/12 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400 ${
+                      menuOpen
+                        ? "pointer-events-auto translate-y-0 scale-100 opacity-100 delay-[50ms]"
+                        : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
+                    }`}
+                  >
+                    <Trash2 className={ICON_MENU_ICON_CLASS} />
+                    <ActionButtonLabel
+                      label={t.actions.permanentDelete}
+                      alwaysShowOnMobile
+                    />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    tabIndex={menuOpen ? 0 : -1}
+                    onClick={() => {
+                      onTogglePin?.(item.id);
+                      setMenuOpen(false);
+                    }}
+                    className={`${ICON_MENU_ITEM_BASE_CLASS} ${
+                      item.pinned
+                        ? "border-accent/35 bg-accent-soft text-accent-text dark:border-accent/35"
+                        : "text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300"
+                    } ${
+                      menuOpen
+                        ? "pointer-events-auto translate-y-0 scale-100 opacity-100 delay-0"
+                        : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
+                    }`}
+                  >
+                    <Pin className={ICON_MENU_ICON_CLASS} />
+                    <ActionButtonLabel label={pinLabel} alwaysShowOnMobile />
+                  </button>
 
-                <button
-                  type="button"
-                  role="menuitem"
-                  tabIndex={menuOpen ? 0 : -1}
-                  onClick={() => {
-                    onEdit?.(item);
-                    setMenuOpen(false);
-                  }}
-                  className={`${ICON_MENU_ITEM_BASE_CLASS} text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300 ${
-                    menuOpen
-                      ? "pointer-events-auto translate-y-0 scale-100 opacity-100 delay-[50ms]"
-                      : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
-                  }`}
-                >
-                  <Pencil className={ICON_MENU_ICON_CLASS} />
-                  <ActionButtonLabel
-                    label={t.actions.editItem}
-                    alwaysShowOnMobile
-                  />
-                </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    tabIndex={menuOpen ? 0 : -1}
+                    onClick={() => {
+                      onEdit?.(item);
+                      setMenuOpen(false);
+                    }}
+                    className={`${ICON_MENU_ITEM_BASE_CLASS} text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300 ${
+                      menuOpen
+                        ? "pointer-events-auto translate-y-0 scale-100 opacity-100 delay-[50ms]"
+                        : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
+                    }`}
+                  >
+                    <Pencil className={ICON_MENU_ICON_CLASS} />
+                    <ActionButtonLabel
+                      label={t.actions.editItem}
+                      alwaysShowOnMobile
+                    />
+                  </button>
 
-                <button
-                  type="button"
-                  role="menuitem"
-                  tabIndex={menuOpen ? 0 : -1}
-                  onClick={() => {
-                    onHide?.(item.id);
-                    setMenuOpen(false);
-                  }}
-                  className={`${ICON_MENU_ITEM_BASE_CLASS} text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300 ${
-                    menuOpen
-                      ? "pointer-events-auto translate-y-0 scale-100 opacity-100 delay-[100ms]"
-                      : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
-                  }`}
-                >
-                  <EyeOff className={ICON_MENU_ICON_CLASS} />
-                  <ActionButtonLabel
-                    label={t.actions.hideItem}
-                    alwaysShowOnMobile
-                  />
-                </button>
-              </>
-            )}
-        </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    tabIndex={menuOpen ? 0 : -1}
+                    onClick={() => {
+                      onHide?.(item.id);
+                      setMenuOpen(false);
+                    }}
+                    className={`${ICON_MENU_ITEM_BASE_CLASS} text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300 ${
+                      menuOpen
+                        ? "pointer-events-auto translate-y-0 scale-100 opacity-100 delay-[100ms]"
+                        : "pointer-events-none -translate-y-2 scale-75 opacity-0 delay-0"
+                    }`}
+                  >
+                    <EyeOff className={ICON_MENU_ICON_CLASS} />
+                    <ActionButtonLabel
+                      label={t.actions.hideItem}
+                      alwaysShowOnMobile
+                    />
+                  </button>
+                </>
+              )}
+            </div>
+          </>
+        )}
       </div>
     );
 
-    if (!tooltipContent) {
+    if (!tooltipContent || sortMode) {
       return iconCardContent;
     }
 
@@ -346,27 +400,54 @@ export function BookmarkCard({
   }
 
   const cardContent = (
-    <div className="group relative flex items-center rounded-xl bg-surface px-3 py-2.5 transition-all duration-[320ms] ease-[var(--ease-spring-bouncy)] hover:z-30 hover:-translate-y-1.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-slate-900/[0.08] focus-within:z-30 has-[>a:active]:translate-y-0 has-[>a:active]:scale-[0.98] has-[>a:active]:duration-100 dark:hover:shadow-black/40">
+    <div
+      ref={dragRef}
+      draggable={sortMode}
+      onDragStart={sortMode ? onDragStart : undefined}
+      onDragOver={sortMode ? onDragOver : undefined}
+      onDragLeave={sortMode ? onDragLeave : undefined}
+      onDrop={sortMode ? onDrop : undefined}
+      onDragEnd={sortMode ? onDragEnd : undefined}
+      className={`group relative flex items-center rounded-xl bg-surface px-3 py-2.5 ${
+        sortMode
+          ? "cursor-grab select-none transition-colors duration-150 active:cursor-grabbing"
+          : "transition-all duration-[320ms] ease-[var(--ease-spring-bouncy)] hover:z-30 hover:-translate-y-1.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-slate-900/[0.08] focus-within:z-30 has-[>a:active]:translate-y-0 has-[>a:active]:scale-[0.98] has-[>a:active]:duration-100 dark:hover:shadow-black/40"
+      } ${
+        isDragging
+          ? "bg-accent-soft/30 opacity-35 ring-2 ring-accent/45"
+          : ""
+      } ${isDragOver ? "ring-2 ring-accent/65" : ""}`}
+    >
       {/* 卡片主体链接 */}
       <a
         href={item.url}
         target={openInNewTab ? "_blank" : "_self"}
         rel={openInNewTab ? "noopener noreferrer" : undefined}
-        className="flex min-w-0 flex-1 items-center gap-3 outline-none"
+        draggable={false}
+        onClick={(e) => {
+          if (sortMode) e.preventDefault();
+        }}
+        className={`flex min-w-0 flex-1 items-center gap-3 outline-none ${
+          sortMode ? "pointer-events-none" : ""
+        }`}
       >
         <SiteFavicon
           url={item.url}
           title={title}
           iconUrl={item.iconUrl}
-          className="transition-transform duration-[320ms] ease-[var(--ease-spring-bouncy)] group-hover:scale-110 group-hover:-rotate-3"
+          className={
+            sortMode
+              ? undefined
+              : "transition-transform duration-[320ms] ease-[var(--ease-spring-bouncy)] group-hover:scale-110 group-hover:-rotate-3"
+          }
         />
 
-        <div className="min-w-0 flex-1 pr-22 sm:pr-0">
+        <div className={`min-w-0 flex-1 ${sortMode ? "pr-6" : "pr-22 sm:pr-0"}`}>
           <div className="flex items-center">
             <h3 className="truncate text-sm font-semibold text-foreground transition group-hover:text-accent-text">
               {title}
             </h3>
-            {isPrivate && (
+            {isPrivate && !sortMode && (
               <span className="grid shrink-0 grid-cols-[0fr] opacity-0 transition-[grid-template-columns,opacity,margin] duration-200 ease-[var(--ease-out-expo)] group-hover:ml-1.5 group-hover:grid-cols-[1fr] group-hover:opacity-100 group-focus-within:ml-1.5 group-focus-within:grid-cols-[1fr] group-focus-within:opacity-100">
                 <span className="overflow-hidden">
                   <span className="inline-flex items-center gap-0.5 whitespace-nowrap rounded-md bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent-text">
@@ -383,72 +464,81 @@ export function BookmarkCard({
         </div>
       </a>
 
-      {/* 快捷操作（桌面端悬停按顺序浮现于右上角边缘，悬停按钮展开文字标题） */}
-      <div className="absolute top-2 right-2 flex items-center gap-0.5 sm:bottom-auto sm:-top-4 sm:inset-x-0 sm:z-20 sm:justify-end sm:gap-1.5 sm:px-2 sm:pointer-events-none sm:group-hover:pointer-events-auto sm:group-focus-within:pointer-events-auto">
-        {mode === "hidden" ? (
-          <>
-            <button
-              type="button"
-              onClick={() => onRestore?.(item.id)}
-              aria-label={t.actions.restoreItem}
-              className={`${ACTION_BUTTON_BASE_CLASS} ${ACTION_ENTER_CLASS} text-slate-500 hover:bg-accent-soft hover:text-accent-text dark:text-slate-300`}
-            >
-              <RotateCcw className={ACTION_ICON_CLASS} />
-              <ActionButtonLabel label={t.actions.restoreItem} />
-            </button>
+      {sortMode ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-text"
+        >
+          <GripVertical className="h-4 w-4" />
+        </span>
+      ) : (
+        /* 快捷操作（桌面端悬停按顺序浮现于右上角边缘，悬停按钮展开文字标题） */
+        <div className="absolute top-2 right-2 flex items-center gap-0.5 sm:bottom-auto sm:-top-4 sm:inset-x-0 sm:z-20 sm:justify-end sm:gap-1.5 sm:px-2 sm:pointer-events-none sm:group-hover:pointer-events-auto sm:group-focus-within:pointer-events-auto">
+          {mode === "hidden" ? (
+            <>
+              <button
+                type="button"
+                onClick={() => onRestore?.(item.id)}
+                aria-label={t.actions.restoreItem}
+                className={`${ACTION_BUTTON_BASE_CLASS} ${ACTION_ENTER_CLASS} text-slate-500 hover:bg-accent-soft hover:text-accent-text dark:text-slate-300`}
+              >
+                <RotateCcw className={ACTION_ICON_CLASS} />
+                <ActionButtonLabel label={t.actions.restoreItem} />
+              </button>
 
-            <button
-              type="button"
-              onClick={() => onPermanentDelete?.(item.id)}
-              aria-label={t.actions.permanentDelete}
-              className={`${ACTION_BUTTON_BASE_CLASS} ${ACTION_ENTER_CLASS} ${ACTION_DELAY_STEP_1} text-slate-500 hover:bg-red-500/12 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400`}
-            >
-              <Trash2 className={ACTION_ICON_CLASS} />
-              <ActionButtonLabel label={t.actions.permanentDelete} />
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => onTogglePin?.(item.id)}
-              aria-label={pinLabel}
-              className={`${ACTION_BUTTON_BASE_CLASS} ${ACTION_ENTER_CLASS} ${
-                item.pinned
-                  ? "bg-accent-soft text-accent-text sm:border-accent/35 sm:bg-accent-soft dark:sm:border-accent/35"
-                  : "text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300"
-              }`}
-            >
-              <Pin className={ACTION_ICON_CLASS} />
-              <ActionButtonLabel label={pinLabel} />
-            </button>
+              <button
+                type="button"
+                onClick={() => onPermanentDelete?.(item.id)}
+                aria-label={t.actions.permanentDelete}
+                className={`${ACTION_BUTTON_BASE_CLASS} ${ACTION_ENTER_CLASS} ${ACTION_DELAY_STEP_1} text-slate-500 hover:bg-red-500/12 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400`}
+              >
+                <Trash2 className={ACTION_ICON_CLASS} />
+                <ActionButtonLabel label={t.actions.permanentDelete} />
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => onTogglePin?.(item.id)}
+                aria-label={pinLabel}
+                className={`${ACTION_BUTTON_BASE_CLASS} ${ACTION_ENTER_CLASS} ${
+                  item.pinned
+                    ? "bg-accent-soft text-accent-text sm:border-accent/35 sm:bg-accent-soft dark:sm:border-accent/35"
+                    : "text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300"
+                }`}
+              >
+                <Pin className={ACTION_ICON_CLASS} />
+                <ActionButtonLabel label={pinLabel} />
+              </button>
 
-            <button
-              type="button"
-              onClick={() => onEdit?.(item)}
-              aria-label={t.actions.editItem}
-              className={`${ACTION_BUTTON_BASE_CLASS} ${ACTION_ENTER_CLASS} ${ACTION_DELAY_STEP_1} text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300`}
-            >
-              <Pencil className={ACTION_ICON_CLASS} />
-              <ActionButtonLabel label={t.actions.editItem} />
-            </button>
+              <button
+                type="button"
+                onClick={() => onEdit?.(item)}
+                aria-label={t.actions.editItem}
+                className={`${ACTION_BUTTON_BASE_CLASS} ${ACTION_ENTER_CLASS} ${ACTION_DELAY_STEP_1} text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300`}
+              >
+                <Pencil className={ACTION_ICON_CLASS} />
+                <ActionButtonLabel label={t.actions.editItem} />
+              </button>
 
-            <button
-              type="button"
-              onClick={() => onHide?.(item.id)}
-              aria-label={t.actions.hideItem}
-              className={`${ACTION_BUTTON_BASE_CLASS} ${ACTION_ENTER_CLASS} ${ACTION_DELAY_STEP_2} text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300`}
-            >
-              <EyeOff className={ACTION_ICON_CLASS} />
-              <ActionButtonLabel label={t.actions.hideItem} />
-            </button>
-          </>
-        )}
-      </div>
+              <button
+                type="button"
+                onClick={() => onHide?.(item.id)}
+                aria-label={t.actions.hideItem}
+                className={`${ACTION_BUTTON_BASE_CLASS} ${ACTION_ENTER_CLASS} ${ACTION_DELAY_STEP_2} text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300`}
+              >
+                <EyeOff className={ACTION_ICON_CLASS} />
+                <ActionButtonLabel label={t.actions.hideItem} />
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 
-  if (!tooltipContent) {
+  if (!tooltipContent || sortMode) {
     return cardContent;
   }
 

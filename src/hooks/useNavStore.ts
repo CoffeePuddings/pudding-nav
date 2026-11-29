@@ -10,6 +10,7 @@ import {
   type NavDataset,
   type NavItem,
   type SearchEngineId,
+  type UpdateNavCategoryInput,
   type UpdateNavItemInput,
   type UserPreferences,
   type ViewMode,
@@ -69,9 +70,29 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  const updateCategory = useCallback(
+    async (
+      id: string,
+      input: UpdateNavCategoryInput
+    ): Promise<NavCategory | null> => {
+      const updated = await repository.updateCategory(id, input);
+      await refresh();
+      return updated;
+    },
+    [repository, refresh]
+  );
+
   const deleteCategory = useCallback(
     async (id: string) => {
       await repository.deleteCategory(id);
+      await refresh();
+    },
+    [repository, refresh]
+  );
+
+  const reorderCategories = useCallback(
+    async (orderedIds: string[]) => {
+      await repository.reorderCategories(orderedIds);
       await refresh();
     },
     [repository, refresh]
@@ -90,6 +111,24 @@ export function useNavStore(initialSeed: NavDataset) {
       const updated = await repository.updateItem(id, input);
       await refresh();
       return updated;
+    },
+    [repository, refresh]
+  );
+
+  const reorderItems = useCallback(
+    async (
+      updates: Array<{ id: string; sortOrder: number; categoryId?: string }>
+    ) => {
+      await repository.reorderItems(updates);
+      await refresh();
+    },
+    [repository, refresh]
+  );
+
+  const reorderPinnedItems = useCallback(
+    async (orderedIds: string[]) => {
+      await repository.updatePreferences({ pinnedOrder: orderedIds });
+      await refresh();
     },
     [repository, refresh]
   );
@@ -210,9 +249,13 @@ export function useNavStore(initialSeed: NavDataset) {
     preferences: dataset.preferences ?? DEFAULT_PREFERENCES,
     isHydrated,
     addCategory,
+    updateCategory,
     deleteCategory,
+    reorderCategories,
     addItem,
     updateItem,
+    reorderItems,
+    reorderPinnedItems,
     hideItem,
     restoreItem,
     permanentlyDeleteItem,

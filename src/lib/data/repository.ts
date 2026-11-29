@@ -9,6 +9,7 @@ import {
   type NavCategory,
   type NavDataset,
   type NavItem,
+  type UpdateNavCategoryInput,
   type UpdateNavItemInput,
   type UserPreferences,
 } from "./schema";
@@ -28,9 +29,17 @@ export interface NavRepository {
   getDataset(): Promise<NavDataset>;
   getHiddenItems(): Promise<NavItem[]>;
   addCategory(input: CreateNavCategoryInput): Promise<NavCategory>;
+  updateCategory(
+    id: string,
+    input: UpdateNavCategoryInput
+  ): Promise<NavCategory | null>;
   deleteCategory(id: string): Promise<void>;
+  reorderCategories(orderedIds: string[]): Promise<void>;
   addItem(input: CreateNavItemInput): Promise<NavItem>;
   updateItem(id: string, input: UpdateNavItemInput): Promise<NavItem | null>;
+  reorderItems(
+    updates: Array<{ id: string; sortOrder: number; categoryId?: string }>
+  ): Promise<void>;
   hideItem(id: string): Promise<void>;
   restoreItem(id: string): Promise<void>;
   permanentlyDeleteItem(id: string): Promise<void>;
@@ -43,15 +52,44 @@ export interface NavRepository {
   getExportDataset(): Promise<NavDataset>;
 }
 
-function createEmptyOverlay(): LocalOverlay {
+function resolveBasePreferences(
+  seedPreferences?: UserPreferences
+): UserPreferences {
+  return {
+    ...DEFAULT_PREFERENCES,
+    ...seedPreferences,
+    hiddenPublicItemIds: [
+      ...(seedPreferences?.hiddenPublicItemIds ??
+        DEFAULT_PREFERENCES.hiddenPublicItemIds),
+    ],
+    hiddenPrivateItemIds: [
+      ...(seedPreferences?.hiddenPrivateItemIds ??
+        DEFAULT_PREFERENCES.hiddenPrivateItemIds),
+    ],
+    deletedPublicItemIds: [
+      ...(seedPreferences?.deletedPublicItemIds ??
+        DEFAULT_PREFERENCES.deletedPublicItemIds),
+    ],
+    sectionViewModes: {
+      ...DEFAULT_PREFERENCES.sectionViewModes,
+      ...(seedPreferences?.sectionViewModes ?? {}),
+    },
+    pinnedOrder: [
+      ...(seedPreferences?.pinnedOrder ?? DEFAULT_PREFERENCES.pinnedOrder),
+    ],
+  };
+}
+
+function createEmptyOverlay(seedPreferences?: UserPreferences): LocalOverlay {
   return {
     schemaVersion: SCHEMA_VERSION,
     updatedAt: new Date().toISOString(),
     customCategories: [],
+    categoryOverrides: {},
     customItems: [],
     itemOverrides: {},
     pinnedOverrides: {},
-    preferences: { ...DEFAULT_PREFERENCES },
+    preferences: resolveBasePreferences(seedPreferences),
   };
 }
 
@@ -67,7 +105,10 @@ function createCategorySlug(
   id: string,
   existing: NavCategory[]
 ): string {
-  const rawName = typeof name === "string" ? name : name.en || name["zh-CN"];
+  const rawName =
+    typeof name === "string"
+      ? name
+      : name.en || name["zh-CN"] || name.ja || "";
   const normalized = rawName
     .toLowerCase()
     .trim()
@@ -79,12 +120,27 @@ function createCategorySlug(
   return `${baseSlug}-${id.slice(-4)}`;
 }
 
+function isPublicCategoryModified(
+  imported: NavCategory,
+  seed: NavCategory
+): boolean {
+  return (
+    (imported.parentId ?? "") !== (seed.parentId ?? "") ||
+    (imported.icon ?? "") !== (seed.icon ?? "") ||
+    imported.sortOrder !== seed.sortOrder ||
+    JSON.stringify(imported.name) !== JSON.stringify(seed.name) ||
+    JSON.stringify(imported.description ?? null) !==
+      JSON.stringify(seed.description ?? null)
+  );
+}
+
 function isPublicItemModified(imported: NavItem, seed: NavItem): boolean {
   return (
     imported.categoryId !== seed.categoryId ||
     imported.url !== seed.url ||
     (imported.iconUrl ?? "") !== (seed.iconUrl ?? "") ||
     imported.pinned !== seed.pinned ||
+    imported.sortOrder !== seed.sortOrder ||
     JSON.stringify(imported.title) !== JSON.stringify(seed.title) ||
     JSON.stringify(imported.description ?? null) !==
       JSON.stringify(seed.description ?? null) ||
@@ -106,17 +162,17 @@ export class StaticHybridNavRepository implements NavRepository {
 
   private readOverlay(): LocalOverlay {
     if (typeof window === "undefined") {
-      return createEmptyOverlay();
+      return createEmptyOverlay(this.seed.preferences);
     }
 
     try {
       const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (!raw) return createEmptyOverlay();
+      if (!raw) return createEmptyOverlay(this.seed.preferences);
       const parsed = LocalOverlaySchema.safeParse(JSON.parse(raw));
-      if (!parsed.success) return createEmptyOverlay();
+      if (!parsed.success) return createEmptyOverlay(this.seed.preferences);
       return parsed.data;
     } catch {
-      return createEmptyOverlay();
+      return createEmptyOverlay(this.seed.preferences);
     }
   }
 
@@ -133,7 +189,7 @@ export class StaticHybridNavRepository implements NavRepository {
   private buildMergedCategories(overlay: LocalOverlay): NavCategory[] {
     const categoryMap = new Map<string, NavCategory>();
     for (const cat of this.seed.categories) {
-      categoryMap.set(cat.id, cat);
+      categoryMap.set(cat.id, overlay.categoryOverrides[cat.id] ?? cat);
     }
     for (const cat of overlay.customCategories) {
       categoryMap.set(cat.id, cat);
@@ -170,10 +226,9 @@ export class StaticHybridNavRepository implements NavRepository {
       });
     }
 
-    return Array.from(itemMap.values()).sort((a, b) => {
-      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-      return a.sortOrder - b.sortOrder;
-    });
+    return Array.from(itemMap.values()).sort(
+      (a, b) => a.sortOrder - b.sortOrder
+    );
   }
 
   async getDataset(): Promise<NavDataset> {
@@ -231,6 +286,12 @@ export class StaticHybridNavRepository implements NavRepository {
       0
     );
 
+    const defaultSortOrder = siblings.length > 0 ? maxSortOrder + 10 : 100;
+    const resolvedSortOrder =
+      input.sortOrder !== undefined && Number.isFinite(input.sortOrder)
+        ? Math.trunc(input.sortOrder)
+        : defaultSortOrder;
+
     const now = new Date().toISOString();
     const id = generateId("cat_local");
     const newCategory: NavCategory = {
@@ -240,7 +301,7 @@ export class StaticHybridNavRepository implements NavRepository {
       name: input.name,
       description: input.description,
       icon: input.icon?.trim() || "folder",
-      sortOrder: siblings.length > 0 ? maxSortOrder + 10 : 100,
+      sortOrder: resolvedSortOrder,
       visibility: input.visibility ?? "private",
       createdAt: now,
       updatedAt: now,
@@ -249,6 +310,77 @@ export class StaticHybridNavRepository implements NavRepository {
     overlay.customCategories.push(newCategory);
     this.writeOverlay(overlay);
     return newCategory;
+  }
+
+  async updateCategory(
+    id: string,
+    input: UpdateNavCategoryInput
+  ): Promise<NavCategory | null> {
+    const overlay = this.readOverlay();
+    const mergedCategories = this.buildMergedCategories(overlay);
+    const hasChildren = mergedCategories.some((cat) => cat.parentId === id);
+    const nextParentId = input.parentId?.trim() || undefined;
+
+    if (nextParentId) {
+      if (nextParentId === id || hasChildren) {
+        throw new Error("Invalid parent category");
+      }
+      const parent = mergedCategories.find((cat) => cat.id === nextParentId);
+      if (!parent || parent.parentId) {
+        throw new Error("Invalid parent category");
+      }
+    }
+
+    const now = new Date().toISOString();
+    const customIndex = overlay.customCategories.findIndex(
+      (cat) => cat.id === id
+    );
+    if (customIndex !== -1) {
+      const existing = overlay.customCategories[customIndex];
+      const nextSortOrder =
+        input.sortOrder !== undefined && Number.isFinite(input.sortOrder)
+          ? Math.trunc(input.sortOrder)
+          : existing.sortOrder;
+      const updated: NavCategory = {
+        ...existing,
+        name: input.name,
+        description: input.description,
+        parentId: nextParentId,
+        icon: input.icon?.trim() || existing.icon || "folder",
+        sortOrder: nextSortOrder,
+        updatedAt: now,
+      };
+      overlay.customCategories[customIndex] = updated;
+      this.writeOverlay(overlay);
+      return updated;
+    }
+
+    const seedCategory = this.seed.categories.find((cat) => cat.id === id);
+    if (seedCategory) {
+      const base = overlay.categoryOverrides[id] ?? seedCategory;
+      const nextSortOrder =
+        input.sortOrder !== undefined && Number.isFinite(input.sortOrder)
+          ? Math.trunc(input.sortOrder)
+          : base.sortOrder;
+      const updated: NavCategory = {
+        ...base,
+        id: seedCategory.id,
+        slug: seedCategory.slug,
+        visibility: "public",
+        createdAt: seedCategory.createdAt,
+        sortOrder: nextSortOrder,
+        name: input.name,
+        description: input.description,
+        parentId: nextParentId,
+        icon: input.icon?.trim() || base.icon || "folder",
+        updatedAt: now,
+      };
+      overlay.categoryOverrides[id] = updated;
+      this.writeOverlay(overlay);
+      return updated;
+    }
+
+    return null;
   }
 
   async deleteCategory(id: string): Promise<void> {
@@ -304,9 +436,50 @@ export class StaticHybridNavRepository implements NavRepository {
     this.writeOverlay(overlay);
   }
 
+  async reorderCategories(orderedIds: string[]): Promise<void> {
+    if (orderedIds.length === 0) return;
+    const overlay = this.readOverlay();
+    const now = new Date().toISOString();
+
+    orderedIds.forEach((id, index) => {
+      const nextSortOrder = (index + 1) * 10;
+      const customIndex = overlay.customCategories.findIndex(
+        (cat) => cat.id === id
+      );
+      if (customIndex !== -1) {
+        overlay.customCategories[customIndex] = {
+          ...overlay.customCategories[customIndex],
+          sortOrder: nextSortOrder,
+          updatedAt: now,
+        };
+        return;
+      }
+
+      const seedCat = this.seed.categories.find((cat) => cat.id === id);
+      if (seedCat) {
+        const base = overlay.categoryOverrides[id] ?? seedCat;
+        overlay.categoryOverrides[id] = {
+          ...base,
+          id: seedCat.id,
+          slug: seedCat.slug,
+          visibility: "public",
+          createdAt: seedCat.createdAt,
+          sortOrder: nextSortOrder,
+          updatedAt: now,
+        };
+      }
+    });
+
+    this.writeOverlay(overlay);
+  }
+
   async addItem(input: CreateNavItemInput): Promise<NavItem> {
     const overlay = this.readOverlay();
     const now = new Date().toISOString();
+    const resolvedSortOrder =
+      input.sortOrder !== undefined && Number.isFinite(input.sortOrder)
+        ? Math.trunc(input.sortOrder)
+        : overlay.customItems.length + 100;
 
     const newItem: NavItem = {
       id: generateId("local"),
@@ -317,7 +490,7 @@ export class StaticHybridNavRepository implements NavRepository {
       iconUrl: input.iconUrl,
       tags: input.tags ?? [],
       pinned: input.pinned ?? false,
-      sortOrder: overlay.customItems.length + 100,
+      sortOrder: resolvedSortOrder,
       visibility: input.visibility ?? "private",
       createdAt: now,
       updatedAt: now,
@@ -338,6 +511,10 @@ export class StaticHybridNavRepository implements NavRepository {
     const customIndex = overlay.customItems.findIndex((item) => item.id === id);
     if (customIndex !== -1) {
       const existing = overlay.customItems[customIndex];
+      const nextSortOrder =
+        input.sortOrder !== undefined && Number.isFinite(input.sortOrder)
+          ? Math.trunc(input.sortOrder)
+          : existing.sortOrder;
       const updated: NavItem = {
         ...existing,
         categoryId: input.categoryId,
@@ -347,6 +524,7 @@ export class StaticHybridNavRepository implements NavRepository {
         iconUrl: input.iconUrl,
         tags: input.tags ?? existing.tags,
         pinned: input.pinned ?? existing.pinned,
+        sortOrder: nextSortOrder,
         updatedAt: now,
       };
       overlay.customItems[customIndex] = updated;
@@ -358,12 +536,16 @@ export class StaticHybridNavRepository implements NavRepository {
     const seedItem = this.seed.items.find((item) => item.id === id);
     if (seedItem) {
       const base = overlay.itemOverrides[id] ?? seedItem;
+      const nextSortOrder =
+        input.sortOrder !== undefined && Number.isFinite(input.sortOrder)
+          ? Math.trunc(input.sortOrder)
+          : base.sortOrder;
       const updated: NavItem = {
         ...base,
         id: seedItem.id,
         visibility: "public",
         createdAt: seedItem.createdAt,
-        sortOrder: seedItem.sortOrder,
+        sortOrder: nextSortOrder,
         categoryId: input.categoryId,
         title: input.title,
         description: input.description,
@@ -380,6 +562,47 @@ export class StaticHybridNavRepository implements NavRepository {
     }
 
     return null;
+  }
+
+  async reorderItems(
+    updates: Array<{ id: string; sortOrder: number; categoryId?: string }>
+  ): Promise<void> {
+    if (updates.length === 0) return;
+    const overlay = this.readOverlay();
+    const now = new Date().toISOString();
+
+    for (const update of updates) {
+      const nextSortOrder = Math.trunc(update.sortOrder);
+      const customIndex = overlay.customItems.findIndex(
+        (item) => item.id === update.id
+      );
+      if (customIndex !== -1) {
+        const existing = overlay.customItems[customIndex];
+        overlay.customItems[customIndex] = {
+          ...existing,
+          categoryId: update.categoryId ?? existing.categoryId,
+          sortOrder: nextSortOrder,
+          updatedAt: now,
+        };
+        continue;
+      }
+
+      const seedItem = this.seed.items.find((item) => item.id === update.id);
+      if (seedItem) {
+        const base = overlay.itemOverrides[update.id] ?? seedItem;
+        overlay.itemOverrides[update.id] = {
+          ...base,
+          id: seedItem.id,
+          visibility: "public",
+          createdAt: seedItem.createdAt,
+          categoryId: update.categoryId ?? base.categoryId,
+          sortOrder: nextSortOrder,
+          updatedAt: now,
+        };
+      }
+    }
+
+    this.writeOverlay(overlay);
   }
 
   async hideItem(id: string): Promise<void> {
@@ -472,12 +695,20 @@ export class StaticHybridNavRepository implements NavRepository {
     const { dataset } = result;
     const overlay = this.readOverlay();
 
-    const seedCatIds = new Set(this.seed.categories.map((c) => c.id));
+    const seedCatMap = new Map(this.seed.categories.map((c) => [c.id, c]));
     const seedItemMap = new Map(this.seed.items.map((i) => [i.id, i]));
 
     const newCustomCategories = dataset.categories.filter(
-      (cat) => !seedCatIds.has(cat.id)
+      (cat) => !seedCatMap.has(cat.id)
     );
+    const importedPublicCategoryOverrides = dataset.categories.filter((cat) => {
+      const seedCat = seedCatMap.get(cat.id);
+      return (
+        seedCat !== undefined &&
+        cat.visibility !== "private" &&
+        isPublicCategoryModified(cat, seedCat)
+      );
+    });
     const newCustomItems = dataset.items.filter(
       (item) => !seedItemMap.has(item.id) || item.visibility === "private"
     );
@@ -494,6 +725,10 @@ export class StaticHybridNavRepository implements NavRepository {
     const catMap = new Map(overlay.customCategories.map((c) => [c.id, c]));
     for (const cat of newCustomCategories) {
       catMap.set(cat.id, cat);
+    }
+
+    for (const cat of importedPublicCategoryOverrides) {
+      overlay.categoryOverrides[cat.id] = cat;
     }
 
     const itemMap = new Map(overlay.customItems.map((i) => [i.id, i]));

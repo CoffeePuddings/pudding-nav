@@ -15,20 +15,25 @@ import {
   MAX_ICON_DATA_URL_LENGTH,
   type CreateNavCategoryInput,
   type CreateNavItemInput,
-  type LocalizedText,
   type NavCategory,
   type NavItem,
   type UpdateNavItemInput,
 } from "@/lib/data/schema";
 import { buildCategoryTree } from "@/lib/data/category-tree";
 import { useI18n } from "@/lib/i18n/context";
-import type { Locale } from "@/lib/i18n/dictionaries";
 import {
   CATEGORY_ICON_OPTIONS,
   CategoryIcon,
   type CategoryIconName,
 } from "@/lib/icons";
 import { SiteFavicon } from "@/components/common/SiteFavicon";
+import {
+  LocalizedTextInput,
+  buildLocalizedTextFromDraft,
+  createEmptyLocalizedDraft,
+  toLocalizedDraft,
+  type LocalizedDraft,
+} from "@/components/common/LocalizedTextInput";
 import {
   Dialog,
   DialogContent,
@@ -64,22 +69,20 @@ interface AddBookmarkModalProps {
   onCreateCategory: (input: CreateNavCategoryInput) => Promise<NavCategory>;
 }
 
-function buildUpdatedLocalizedText(
-  original: LocalizedText | undefined,
-  nextValue: string,
-  locale: Locale
-): LocalizedText {
-  if (original && typeof original === "object") {
-    return {
-      ...original,
-      [locale]: nextValue,
-    };
-  }
-  return nextValue;
-}
-
 const INPUT_CLASS =
   "w-full rounded-xl bg-surface-muted px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-accent/35 dark:placeholder:text-slate-500";
+
+function parseOptionalSortOrder(raw: string): {
+  valid: boolean;
+  value?: number;
+} {
+  const trimmed = raw.trim();
+  if (!trimmed) return { valid: true, value: undefined };
+  if (!/^-?\d+$/.test(trimmed)) return { valid: false };
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isSafeInteger(parsed)) return { valid: false };
+  return { valid: true, value: parsed };
+}
 
 const MAX_RAW_SVG_DATA_URL_LENGTH = 32_000;
 const ICON_CANVAS_SIZE = 64;
@@ -256,19 +259,22 @@ function AddBookmarkModalBody({
     return categories[0]?.id ?? "cat_daily";
   }, [categoryTree, categories]);
 
-  const [title, setTitle] = useState(() =>
-    editingItem ? localize(editingItem.title) : ""
+  const [titleDraft, setTitleDraft] = useState<LocalizedDraft>(() =>
+    toLocalizedDraft(editingItem?.title, locale)
   );
   const [url, setUrl] = useState(() => editingItem?.url ?? "");
   const [iconUrl, setIconUrl] = useState(() => editingItem?.iconUrl ?? "");
   const [categoryId, setCategoryId] = useState(
     () => editingItem?.categoryId ?? ""
   );
-  const [description, setDescription] = useState(() =>
-    editingItem?.description ? localize(editingItem.description) : ""
+  const [descriptionDraft, setDescriptionDraft] = useState<LocalizedDraft>(() =>
+    toLocalizedDraft(editingItem?.description, locale)
   );
   const [tagsText, setTagsText] = useState(
     () => editingItem?.tags.join(", ") ?? ""
+  );
+  const [sortOrderText, setSortOrderText] = useState(() =>
+    editingItem ? String(editingItem.sortOrder) : ""
   );
   const [pinned, setPinned] = useState(() =>
     editingItem ? editingItem.pinned : true
@@ -278,8 +284,11 @@ function AddBookmarkModalBody({
 
   // 弹窗内快捷新建分类状态
   const [quickCatOpen, setQuickCatOpen] = useState(false);
-  const [quickCatName, setQuickCatName] = useState("");
+  const [quickCatNameDraft, setQuickCatNameDraft] = useState<LocalizedDraft>(
+    () => createEmptyLocalizedDraft()
+  );
   const [quickParentId, setQuickParentId] = useState("__root__");
+  const [quickCatSortText, setQuickCatSortText] = useState("");
   const [quickCatIcon, setQuickCatIcon] = useState<CategoryIconName>("folder");
   const [quickCatError, setQuickCatError] = useState<string | null>(null);
   const [quickCreating, setQuickCreating] = useState(false);
@@ -294,11 +303,23 @@ function AddBookmarkModalBody({
       ? quickParentId
       : "__root__";
   const isDataUrlIcon = iconUrl.startsWith("data:image/");
+  const previewTitle =
+    titleDraft[locale].trim() ||
+    titleDraft["zh-CN"].trim() ||
+    titleDraft.en.trim() ||
+    titleDraft.ja.trim() ||
+    "P";
 
   const handleQuickCreateCategory = async () => {
-    const trimmedName = quickCatName.trim();
-    if (!trimmedName) {
+    const localizedName = buildLocalizedTextFromDraft(quickCatNameDraft);
+    if (!localizedName) {
       setQuickCatError(t.addModal.categoryNameError);
+      return;
+    }
+
+    const parsedSort = parseOptionalSortOrder(quickCatSortText);
+    if (!parsedSort.valid) {
+      setQuickCatError(t.categoryModal.sortOrderError);
       return;
     }
 
@@ -306,15 +327,17 @@ function AddBookmarkModalBody({
     setQuickCreating(true);
     try {
       const created = await onCreateCategory({
-        name: trimmedName,
+        name: localizedName,
         parentId:
           activeQuickParentId === "__root__" ? undefined : activeQuickParentId,
         icon: quickCatIcon,
+        sortOrder: parsedSort.value,
         visibility: "private",
       });
       setCategoryId(created.id);
-      setQuickCatName("");
+      setQuickCatNameDraft(createEmptyLocalizedDraft());
       setQuickParentId("__root__");
+      setQuickCatSortText("");
       setQuickCatIcon("folder");
       setQuickCatOpen(false);
     } finally {
@@ -340,12 +363,12 @@ function AddBookmarkModalBody({
     event.preventDefault();
     setError(null);
 
-    const trimmedTitle = title.trim();
+    const nextTitle = buildLocalizedTextFromDraft(titleDraft);
+    const nextDescription = buildLocalizedTextFromDraft(descriptionDraft);
     const trimmedUrl = url.trim();
     const trimmedIconUrl = iconUrl.trim();
-    const trimmedDesc = description.trim();
 
-    if (!trimmedTitle) {
+    if (!nextTitle) {
       setError(t.addModal.titleError);
       return;
     }
@@ -370,6 +393,12 @@ function AddBookmarkModalBody({
       return;
     }
 
+    const parsedSort = parseOptionalSortOrder(sortOrderText);
+    if (!parsedSort.valid) {
+      setError(t.addModal.sortOrderError);
+      return;
+    }
+
     const tags = tagsText
       .split(/[,，]/)
       .map((s) => s.trim())
@@ -379,33 +408,25 @@ function AddBookmarkModalBody({
     try {
       if (isEditing && editingItem && onUpdate) {
         await onUpdate(editingItem.id, {
-          title: buildUpdatedLocalizedText(
-            editingItem.title,
-            trimmedTitle,
-            locale
-          ),
+          title: nextTitle,
           url: normalizedUrl,
           iconUrl: trimmedIconUrl || undefined,
           categoryId: activeCategoryId,
-          description: trimmedDesc
-            ? buildUpdatedLocalizedText(
-                editingItem.description,
-                trimmedDesc,
-                locale
-              )
-            : undefined,
+          description: nextDescription,
           tags,
           pinned,
+          sortOrder: parsedSort.value,
         });
       } else {
         await onSubmit({
-          title: trimmedTitle,
+          title: nextTitle,
           url: normalizedUrl,
           iconUrl: trimmedIconUrl || undefined,
           categoryId: activeCategoryId,
-          description: trimmedDesc || undefined,
+          description: nextDescription,
           tags,
           pinned,
+          sortOrder: parsedSort.value,
           visibility: "private",
         });
       }
@@ -430,19 +451,13 @@ function AddBookmarkModalBody({
       </DialogHeader>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
-              {t.addModal.fieldTitle}
-            </label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={t.addModal.fieldTitlePlaceholder}
-              className={INPUT_CLASS}
-              autoFocus
-            />
-          </div>
+          <LocalizedTextInput
+            label={t.addModal.fieldTitle}
+            value={titleDraft}
+            onChange={setTitleDraft}
+            placeholder={t.addModal.fieldTitlePlaceholder}
+            autoFocus
+          />
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -465,7 +480,7 @@ function AddBookmarkModalBody({
               <SiteFavicon
                 size="sm"
                 url={url}
-                title={title || "P"}
+                title={previewTitle}
                 iconUrl={iconUrl}
               />
 
@@ -599,21 +614,16 @@ function AddBookmarkModalBody({
 
             {quickCatOpen && (
               <div className="mt-2 space-y-2.5 rounded-xl bg-surface-muted/75 p-3 animate-ui-fade-in">
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    value={quickCatName}
-                    onChange={(e) => setQuickCatName(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        void handleQuickCreateCategory();
-                      }
-                    }}
-                    placeholder={t.addModal.categoryNamePlaceholder}
-                    className="w-full rounded-xl bg-surface px-3 py-2 text-xs text-foreground outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-accent/35 dark:placeholder:text-slate-500"
-                  />
+                <LocalizedTextInput
+                  label={t.categoryModal.categoryName}
+                  value={quickCatNameDraft}
+                  onChange={setQuickCatNameDraft}
+                  placeholder={t.addModal.categoryNamePlaceholder}
+                  compact
+                  onEnterPress={() => void handleQuickCreateCategory()}
+                />
 
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <Select
                     value={activeQuickParentId}
                     onValueChange={(value) => {
@@ -657,6 +667,16 @@ function AddBookmarkModalBody({
                       ))}
                     </SelectContent>
                   </Select>
+
+                  <input
+                    type="number"
+                    step={1}
+                    value={quickCatSortText}
+                    onChange={(e) => setQuickCatSortText(e.target.value)}
+                    placeholder={t.categoryModal.categorySortOrderPlaceholder}
+                    aria-label={t.categoryModal.categorySortOrder}
+                    className="w-full rounded-xl bg-surface px-3 py-2 text-xs text-foreground outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-accent/35 dark:placeholder:text-slate-500"
+                  />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1">
@@ -719,30 +739,40 @@ function AddBookmarkModalBody({
             )}
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
-              {t.addModal.fieldDesc}
-            </label>
-            <input
-              type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder={t.addModal.fieldDescPlaceholder}
-              className={INPUT_CLASS}
-            />
-          </div>
+          <LocalizedTextInput
+            label={t.addModal.fieldDesc}
+            value={descriptionDraft}
+            onChange={setDescriptionDraft}
+            placeholder={t.addModal.fieldDescPlaceholder}
+          />
 
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
-              {t.addModal.fieldTags}
-            </label>
-            <input
-              type="text"
-              value={tagsText}
-              onChange={(e) => setTagsText(e.target.value)}
-              placeholder={t.addModal.fieldTagsPlaceholder}
-              className={INPUT_CLASS}
-            />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                {t.addModal.fieldTags}
+              </label>
+              <input
+                type="text"
+                value={tagsText}
+                onChange={(e) => setTagsText(e.target.value)}
+                placeholder={t.addModal.fieldTagsPlaceholder}
+                className={INPUT_CLASS}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                {t.addModal.fieldSortOrder}
+              </label>
+              <input
+                type="number"
+                step={1}
+                value={sortOrderText}
+                onChange={(e) => setSortOrderText(e.target.value)}
+                placeholder={t.addModal.fieldSortOrderPlaceholder}
+                className={INPUT_CLASS}
+              />
+            </div>
           </div>
 
           <label

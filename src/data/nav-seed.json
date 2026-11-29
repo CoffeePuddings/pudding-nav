@@ -1,26 +1,26 @@
 {
   "schemaVersion": 1,
   "app": "PuddingNav",
-  "exportedAt": "2026-01-01T00:00:00.000Z",
+  "exportedAt": "2026-11-29T15:30:00.000Z",
   "categories": [
     {
       "id": "cat_frontend",
       "slug": "frontend",
       "name": {
-        "zh-CN": "前端与 React 生态",
-        "en": "Frontend & React",
-        "ja": "フロントエンド・React"
+        "zh-CN": "前端",
+        "en": "Frontend",
+        "ja": "フロントエンド"
       },
       "description": {
-        "zh-CN": "从 Vue 进阶 React / Next.js 的常用官方文档与样式工具",
-        "en": "Official docs & styling tools for React and Next.js",
-        "ja": "React / Next.js の公式ドキュメントや定番スタイリングツール"
+        "zh-CN": "前端开发用的各种网站和工具",
+        "en": "Websites and tools for frontend development",
+        "ja": "フロントエンド開発向けの各種サイト・ツール"
       },
       "icon": "code",
-      "sortOrder": 1,
+      "sortOrder": 10,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "cat_frontend_core",
@@ -37,10 +37,10 @@
         "ja": "React・Next.js・Vue・Astro などの主要フレームワーク"
       },
       "icon": "code",
-      "sortOrder": 1,
+      "sortOrder": 10,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "cat_frontend_ecosystem",
@@ -57,29 +57,89 @@
         "ja": "Tailwind CSS・TypeScript・Vite や周辺ライブラリ"
       },
       "icon": "code",
-      "sortOrder": 2,
+      "sortOrder": 20,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "cat_local_7969585d",
+      "slug": "cat-local-7969585d",
+      "parentId": "cat_frontend",
+      "name": {
+        "zh-CN": "实用工具",
+        "en": "Utilities",
+        "ja": "実用ツール"
+      },
+      "description": {
+        "zh-CN": "各种前端的实用工具",
+        "en": "Practical utilities for frontend development",
+        "ja": "フロントエンド開発に役立つ実用ツール"
+      },
+      "icon": "wrench",
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-11-29T12:46:23.597Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "cat_local_8974908a",
+      "slug": "cat-local-8974908a",
+      "parentId": "cat_frontend",
+      "name": {
+        "zh-CN": "设计相关",
+        "en": "Design",
+        "ja": "デザイン関連"
+      },
+      "description": {
+        "zh-CN": "一些个人会看的设计网站",
+        "en": "Curated design inspiration and tooling sites",
+        "ja": "よく参照するデザイン関連サイト"
+      },
+      "icon": "palette",
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-11-29T12:53:05.346Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "cat_dev_tools",
       "slug": "dev-tools",
       "name": {
-        "zh-CN": "开发效率工具",
-        "en": "Developer Tools",
-        "ja": "開発効率化ツール"
+        "zh-CN": "开发工具",
+        "en": "Dev Tools",
+        "ja": "開発ツール"
       },
       "description": {
-        "zh-CN": "代码托管、图标、接口调试与日常开发辅助",
-        "en": "Hosting, icons, API helpers and everyday utilities",
-        "ja": "コード管理、アイコン、Web 仕様リファレンスなどの実用ツール"
+        "zh-CN": "各种各样的前后端开发工具",
+        "en": "Various frontend and backend development tools",
+        "ja": "フロントエンド・バックエンド向けの各種開発ツール"
       },
       "icon": "wrench",
-      "sortOrder": 2,
+      "sortOrder": 20,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "cat_local_bea44079",
+      "slug": "ai",
+      "parentId": "cat_dev_tools",
+      "name": {
+        "zh-CN": "AI相关",
+        "en": "AI Tools",
+        "ja": "AI 関連"
+      },
+      "description": {
+        "zh-CN": "一些AI和相关的工具",
+        "en": "AI assistants and related tools",
+        "ja": "AI アシスタントおよび関連ツール"
+      },
+      "icon": "wrench",
+      "sortOrder": 10,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:50:49.944Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "cat_dev_platform",
@@ -96,10 +156,10 @@
         "ja": "コード管理、エッジネットワーク、自動デプロイ基盤"
       },
       "icon": "wrench",
-      "sortOrder": 1,
+      "sortOrder": 20,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "cat_dev_utilities",
@@ -116,69 +176,25 @@
         "ja": "アイコン、スキーマ検証、Web 標準リファレンス、API 検証"
       },
       "icon": "wrench",
-      "sortOrder": 2,
+      "sortOrder": 30,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
-      "id": "cat_design",
-      "slug": "design",
+      "id": "cat_local_27da1beb",
+      "slug": "cat-local-27da1beb",
+      "parentId": "cat_dev_tools",
       "name": {
-        "zh-CN": "设计与灵感",
-        "en": "Design & Inspiration",
-        "ja": "デザイン・インスピレーション"
+        "zh-CN": "教程/学习",
+        "en": "Tutorials & Learning",
+        "ja": "チュートリアル・学習"
       },
-      "description": {
-        "zh-CN": "配色、排版、UI 组件参考与设计素材",
-        "en": "Color systems, UI inspiration, and icons",
-        "ja": "配色、UI コンポーネント参考、デザイン素材"
-      },
-      "icon": "palette",
-      "sortOrder": 3,
+      "icon": "wrench",
+      "sortOrder": 40,
       "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "cat_design_ui",
-      "slug": "design-ui",
-      "parentId": "cat_design",
-      "name": {
-        "zh-CN": "组件与字体",
-        "en": "UI & Typography",
-        "ja": "UI・フォント"
-      },
-      "description": {
-        "zh-CN": "高质量 UI 组件库、无障碍原语与开源字体",
-        "en": "UI component libraries, accessible primitives, and fonts",
-        "ja": "UI コンポーネント、アクセシビリティ原語、Web フォント"
-      },
-      "icon": "palette",
-      "sortOrder": 1,
-      "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "cat_design_visual",
-      "slug": "design-visual",
-      "parentId": "cat_design",
-      "name": {
-        "zh-CN": "配色与视觉",
-        "en": "Color & Visual",
-        "ja": "配色・ビジュアル"
-      },
-      "description": {
-        "zh-CN": "实时配色预览、协同设计工具与作品集灵感",
-        "en": "Live color palettes, design tools, and visual inspiration",
-        "ja": "配色プレビュー、デザインツール、ビジュアルインスピレーション"
-      },
-      "icon": "palette",
-      "sortOrder": 2,
-      "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z"
+      "createdAt": "2026-11-29T14:20:05.300Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "cat_daily",
@@ -194,30 +210,10 @@
         "ja": "技術コミュニティ、AI アシスタント、学習動画、よく使う定番サイト"
       },
       "icon": "compass",
-      "sortOrder": 4,
+      "sortOrder": 30,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "cat_daily_ai",
-      "slug": "daily-ai",
-      "parentId": "cat_daily",
-      "name": {
-        "zh-CN": "AI 助手",
-        "en": "AI Assistants",
-        "ja": "AI アシスタント"
-      },
-      "description": {
-        "zh-CN": "编码问答、架构分析与高效对话人工智能",
-        "en": "Conversational AI for coding, reasoning, and writing",
-        "ja": "コーディングや思考整理に役立つ対話型 AI"
-      },
-      "icon": "compass",
-      "sortOrder": 1,
-      "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "cat_daily_community",
@@ -234,10 +230,173 @@
         "ja": "開発者コミュニティ、技術動画、プロダクト発掘"
       },
       "icon": "compass",
-      "sortOrder": 2,
+      "sortOrder": 10,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "cat_local_93f83e47",
+      "slug": "acg",
+      "name": {
+        "zh-CN": "ACG",
+        "en": "ACG",
+        "ja": "ACG"
+      },
+      "description": {
+        "zh-CN": "个人常用的动漫、游戏网站",
+        "en": "Frequently used anime and gaming websites",
+        "ja": "よく使うアニメ・ゲーム関連サイト"
+      },
+      "icon": "sparkles",
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:06:05.706Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "cat_local_37b979f0",
+      "slug": "wiki",
+      "parentId": "cat_local_93f83e47",
+      "name": {
+        "zh-CN": "论坛/wiki",
+        "en": "Forums & Wikis",
+        "ja": "掲示板・Wiki"
+      },
+      "icon": "book",
+      "sortOrder": 10,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:29:44.252Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "cat_local_2140e346",
+      "slug": "cat-local-2140e346",
+      "parentId": "cat_local_93f83e47",
+      "name": {
+        "zh-CN": "番剧下载",
+        "en": "Anime Downloads",
+        "ja": "アニメダウンロード"
+      },
+      "description": {
+        "zh-CN": "一些找番剧种子的网站",
+        "en": "Sites for finding anime torrents and releases",
+        "ja": "アニメのトレントや配布元を探すサイト"
+      },
+      "icon": "globe",
+      "sortOrder": 20,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:07:49.949Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "cat_local_ce170089",
+      "slug": "cat-local-ce170089",
+      "parentId": "cat_local_93f83e47",
+      "name": {
+        "zh-CN": "在线看番",
+        "en": "Anime Streaming",
+        "ja": "アニメ配信・視聴"
+      },
+      "description": {
+        "zh-CN": "个人用过的一些在线看番网站",
+        "en": "Online anime streaming platforms and players",
+        "ja": "オンラインでアニメを視聴できるサイト・ツール"
+      },
+      "icon": "globe",
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:18:16.393Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "cat_local_2800e8d9",
+      "slug": "cat-local-2800e8d9",
+      "parentId": "cat_local_93f83e47",
+      "name": {
+        "zh-CN": "游戏",
+        "en": "Gaming",
+        "ja": "ゲーム"
+      },
+      "icon": "sparkles",
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:41:50.342Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "cat_local_bc244316",
+      "slug": "cat-local-bc244316",
+      "name": {
+        "zh-CN": "云服务器",
+        "en": "Cloud Servers",
+        "ja": "クラウドサーバー"
+      },
+      "description": {
+        "zh-CN": "云服务器、ISP等相关内容",
+        "en": "Cloud servers, VPS providers, and ISP resources",
+        "ja": "クラウドサーバー・VPS・ISP 関連リソース"
+      },
+      "icon": "briefcase",
+      "sortOrder": 50,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:29:51.294Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "cat_local_2c461ea9",
+      "slug": "cat-local-2c461ea9",
+      "parentId": "cat_local_bc244316",
+      "name": {
+        "zh-CN": "云服务器",
+        "en": "VPS & Cloud",
+        "ja": "クラウドサーバー"
+      },
+      "description": {
+        "zh-CN": "常用的云服务器网站",
+        "en": "Frequently used cloud server and VPS providers",
+        "ja": "よく使うクラウドサーバー・VPS 事業者"
+      },
+      "icon": "star",
+      "sortOrder": 10,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:30:26.012Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "cat_local_3c59c779",
+      "slug": "cat-local-3c59c779",
+      "parentId": "cat_local_bc244316",
+      "name": {
+        "zh-CN": "评测/论坛",
+        "en": "Reviews & Forums",
+        "ja": "レビュー・掲示板"
+      },
+      "description": {
+        "zh-CN": "不错的各类服务器测评网站",
+        "en": "VPS benchmarks, reviews, and community forums",
+        "ja": "サーバー計測・レビュー・コミュニティサイト"
+      },
+      "icon": "compass",
+      "sortOrder": 20,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:38:12.339Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "cat_local_613fcbc4",
+      "slug": "cat-local-613fcbc4",
+      "parentId": "cat_local_bc244316",
+      "name": {
+        "zh-CN": "工具",
+        "en": "Network Tools",
+        "ja": "ネットワークツール"
+      },
+      "icon": "wrench",
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:45:28.468Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     }
   ],
   "items": [
@@ -250,22 +409,22 @@
         "ja": "Next.js ドキュメント"
       },
       "description": {
-        "zh-CN": "App Router、静态导出与全栈能力的权威指南",
-        "en": "Official guide for App Router, static exports & full-stack React",
-        "ja": "App Router、静的エクスポート、フルスタック機能の公式ガイド"
+        "zh-CN": "React的SSR框架",
+        "en": "SSR framework for React",
+        "ja": "React 向け SSR フレームワーク"
       },
       "url": "https://nextjs.org/docs",
+      "iconUrl": "/favicons/site_nextjs.ico",
       "tags": [
         "React",
         "SSR",
         "Static"
       ],
-      "pinned": true,
-      "sortOrder": 1,
+      "pinned": false,
+      "sortOrder": 10,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_nextjs.ico"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "site_react",
@@ -275,97 +434,42 @@
         "en": "React Docs",
         "ja": "React 公式ドキュメント"
       },
-      "description": {
-        "zh-CN": "从思维方式重新理解 Hooks、State 与组件化",
-        "en": "Learn React hooks, state, and modern component patterns",
-        "ja": "Hooks、State、モダンなコンポーネント設計を体系的に学ぶ"
-      },
       "url": "https://react.dev",
+      "iconUrl": "/favicons/site_react.svg",
       "tags": [
         "React",
         "Hooks"
       ],
-      "pinned": true,
-      "sortOrder": 2,
+      "pinned": false,
+      "sortOrder": 20,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_react.svg"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
-      "id": "site_tailwind",
-      "categoryId": "cat_frontend_ecosystem",
+      "id": "site_radix",
+      "categoryId": "cat_frontend_core",
       "title": {
-        "zh-CN": "Tailwind CSS",
-        "en": "Tailwind CSS",
-        "ja": "Tailwind CSS"
+        "zh-CN": "Radix UI",
+        "en": "Radix UI",
+        "ja": "Radix UI"
       },
       "description": {
-        "zh-CN": "原子化 CSS 框架，快速构建响应式与深色模式界面",
-        "en": "Utility-first CSS framework for responsive & dark-mode UI",
-        "ja": "レスポンシブ＆ダークモード UI を素早く構築できるユーティリティ CSS"
+        "zh-CN": "无样式、强无障碍支持的 React 底层交互原语",
+        "en": "Unstyled, accessible React primitives for design systems",
+        "ja": "アクセシビリティに優れたスタイルなしの React UI プリミティブ"
       },
-      "url": "https://tailwindcss.com/docs",
+      "url": "https://www.radix-ui.com",
+      "iconUrl": "/favicons/site_radix.svg",
       "tags": [
-        "CSS",
-        "UI"
-      ],
-      "pinned": true,
-      "sortOrder": 1,
-      "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_tailwind.svg"
-    },
-    {
-      "id": "site_typescript",
-      "categoryId": "cat_frontend_ecosystem",
-      "title": {
-        "zh-CN": "TypeScript 手册",
-        "en": "TypeScript Handbook",
-        "ja": "TypeScript ハンドブック"
-      },
-      "description": {
-        "zh-CN": "类型体操与工程化类型推导查询必备",
-        "en": "Type system reference for scalable frontend engineering",
-        "ja": "スケーラブルなフロントエンド開発のための型システム公式リファレンス"
-      },
-      "url": "https://www.typescriptlang.org/docs/",
-      "tags": [
-        "TS",
-        "Docs"
+        "A11y",
+        "Primitives"
       ],
       "pinned": false,
-      "sortOrder": 2,
+      "sortOrder": 30,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_typescript.png"
-    },
-    {
-      "id": "site_vite",
-      "categoryId": "cat_frontend_ecosystem",
-      "title": {
-        "zh-CN": "Vite 官方文档",
-        "en": "Vite Docs",
-        "ja": "Vite 公式ドキュメント"
-      },
-      "description": {
-        "zh-CN": "极速的现代前端构建工具与开发服务器",
-        "en": "Next-generation frontend build tool with instant HMR",
-        "ja": "高速な HMR を備えた次世代フロントエンドビルドツール"
-      },
-      "url": "https://vite.dev",
-      "tags": [
-        "Build",
-        "Tooling"
-      ],
-      "pinned": false,
-      "sortOrder": 3,
-      "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_vite.svg"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "site_vue",
@@ -381,16 +485,66 @@
         "ja": "Composition API とリアクティブシステムを備えたプログレッシブフレームワーク"
       },
       "url": "https://vuejs.org",
+      "iconUrl": "/favicons/site_vue.svg",
       "tags": [
         "Vue",
         "Docs"
       ],
       "pinned": false,
-      "sortOrder": 3,
+      "sortOrder": 40,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_vue.svg"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "site_vite",
+      "categoryId": "cat_frontend_core",
+      "title": {
+        "zh-CN": "Vite 官方文档",
+        "en": "Vite Docs",
+        "ja": "Vite 公式ドキュメント"
+      },
+      "description": {
+        "zh-CN": "极速的现代前端构建工具与开发服务器",
+        "en": "Next-generation frontend build tool with instant HMR",
+        "ja": "高速な HMR を備えた次世代フロントエンドビルドツール"
+      },
+      "url": "https://vite.dev",
+      "iconUrl": "/favicons/site_vite.svg",
+      "tags": [
+        "Build",
+        "Tooling"
+      ],
+      "pinned": false,
+      "sortOrder": 50,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "site_tanstack",
+      "categoryId": "cat_frontend_core",
+      "title": {
+        "zh-CN": "TanStack",
+        "en": "TanStack",
+        "ja": "TanStack"
+      },
+      "description": {
+        "zh-CN": "React Query、Router 与 Table 等高质量无头工具库集合",
+        "en": "High-quality headless libraries including Query, Router & Table",
+        "ja": "Query・Router・Table など高品質なヘッドレスライブラリ群"
+      },
+      "url": "https://tanstack.com",
+      "iconUrl": "/favicons/site_tanstack.svg",
+      "tags": [
+        "React",
+        "State"
+      ],
+      "pinned": false,
+      "sortOrder": 60,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "site_astro",
@@ -406,70 +560,45 @@
         "ja": "アイランドアーキテクチャ採用のコンテンツ特化型 Web フレームワーク"
       },
       "url": "https://docs.astro.build",
+      "iconUrl": "/favicons/site_astro.svg",
       "tags": [
         "Static",
         "Content"
       ],
       "pinned": false,
-      "sortOrder": 4,
+      "sortOrder": 70,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_astro.png"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
-      "id": "site_tanstack",
+      "id": "site_tailwind",
       "categoryId": "cat_frontend_ecosystem",
       "title": {
-        "zh-CN": "TanStack",
-        "en": "TanStack",
-        "ja": "TanStack"
+        "zh-CN": "Tailwind CSS",
+        "en": "Tailwind CSS",
+        "ja": "Tailwind CSS"
       },
       "description": {
-        "zh-CN": "React Query、Router 与 Table 等高质量无头工具库集合",
-        "en": "High-quality headless libraries including Query, Router & Table",
-        "ja": "Query・Router・Table など高品質なヘッドレスライブラリ群"
+        "zh-CN": "原子化 CSS 框架，快速构建响应式与深色模式界面",
+        "en": "Utility-first CSS framework for responsive & dark-mode UI",
+        "ja": "レスポンシブ＆ダークモード UI を素早く構築できるユーティリティ CSS"
       },
-      "url": "https://tanstack.com",
+      "url": "https://tailwindcss.com/docs",
+      "iconUrl": "/favicons/site_tailwind.svg",
       "tags": [
-        "React",
-        "State"
-      ],
-      "pinned": false,
-      "sortOrder": 4,
-      "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_tanstack.png"
-    },
-    {
-      "id": "site_github",
-      "categoryId": "cat_dev_platform",
-      "title": {
-        "zh-CN": "GitHub",
-        "en": "GitHub",
-        "ja": "GitHub"
-      },
-      "description": {
-        "zh-CN": "开源代码仓库、Actions 自动部署与 Pages 托管",
-        "en": "Code hosting, CI/CD Actions, and static site deployments",
-        "ja": "ソースコード管理、CI/CD Actions、静的サイトホスティング"
-      },
-      "url": "https://github.com",
-      "tags": [
-        "Git",
-        "OpenSource"
+        "CSS",
+        "UI"
       ],
       "pinned": true,
-      "sortOrder": 1,
+      "sortOrder": 10,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_github.svg"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "site_lucide",
-      "categoryId": "cat_dev_utilities",
+      "categoryId": "cat_frontend_ecosystem",
       "title": {
         "zh-CN": "Lucide 图标库",
         "en": "Lucide Icons",
@@ -481,45 +610,144 @@
         "ja": "React / Vue 対応のシンプルで統一感のあるオープンソース SVG アイコン集"
       },
       "url": "https://lucide.dev/icons/",
+      "iconUrl": "/favicons/site_lucide.svg",
       "tags": [
         "Icons",
         "SVG"
       ],
       "pinned": false,
-      "sortOrder": 1,
+      "sortOrder": 20,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_lucide.svg"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
-      "id": "site_zod",
-      "categoryId": "cat_dev_utilities",
+      "id": "site_shadcn",
+      "categoryId": "cat_frontend_ecosystem",
       "title": {
-        "zh-CN": "Zod 校验库",
-        "en": "Zod Validation",
-        "ja": "Zod バリデーション"
+        "zh-CN": "shadcn/ui",
+        "en": "shadcn/ui",
+        "ja": "shadcn/ui"
       },
       "description": {
-        "zh-CN": "TypeScript 优先的运行时 Schema 校验，数据迁移好帮手",
-        "en": "TypeScript-first schema validation for safe data migrations",
-        "ja": "安全なデータ移行に役立つ TypeScript ファーストの実行時スキーマ検証"
+        "zh-CN": "可复制源码的高质量 React + Tailwind 组件参考",
+        "en": "Accessible, copy-and-paste React + Tailwind UI components",
+        "ja": "コピーして使える高品質な React + Tailwind UI コンポーネント集"
       },
-      "url": "https://zod.dev",
+      "url": "https://ui.shadcn.com",
+      "iconUrl": "/favicons/site_shadcn.png",
       "tags": [
-        "Schema",
-        "TS"
+        "Components",
+        "React"
       ],
       "pinned": false,
-      "sortOrder": 2,
+      "sortOrder": 30,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_zod.png"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "site_google_fonts",
+      "categoryId": "cat_frontend_ecosystem",
+      "title": {
+        "zh-CN": "Google Fonts",
+        "en": "Google Fonts",
+        "ja": "Google Fonts"
+      },
+      "description": {
+        "zh-CN": "免费开源 Web 字体库与排版配对参考",
+        "en": "Open-source web typography catalog and pairing explorer",
+        "ja": "無料で使えるオープンソースの Web フォントカタログ"
+      },
+      "url": "https://fonts.google.com",
+      "iconUrl": "/favicons/site_google_fonts.png",
+      "tags": [
+        "Fonts",
+        "Typography"
+      ],
+      "pinned": false,
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "local_f08b546a",
+      "categoryId": "cat_frontend_ecosystem",
+      "title": {
+        "zh-CN": "Element Plus",
+        "en": "Element Plus",
+        "ja": "Element Plus"
+      },
+      "description": {
+        "zh-CN": "更适合VUE体质的UI框架，搭后台管理面板很好用",
+        "en": "Vue 3 UI framework, great for building admin dashboards",
+        "ja": "Vue 3 向けの定番 UI フレームワーク、管理画面構築に最適"
+      },
+      "url": "https://element-plus.org/",
+      "tags": [
+        "UI",
+        "VUE"
+      ],
+      "pinned": false,
+      "sortOrder": 50,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:11:04.053Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_f08b546a.svg"
+    },
+    {
+      "id": "local_70819e1b",
+      "categoryId": "cat_frontend_ecosystem",
+      "title": {
+        "zh-CN": "ANTD",
+        "en": "Ant Design",
+        "ja": "Ant Design"
+      },
+      "description": {
+        "zh-CN": "Ant Design。更适合React体质的UI框架，适合搭后台管理面板",
+        "en": "Ant Design UI framework for React, great for admin dashboards",
+        "ja": "React 向けの定番 UI フレームワーク Ant Design、管理画面構築に最適"
+      },
+      "url": "https://ant.design/",
+      "tags": [
+        "UI",
+        "React"
+      ],
+      "pinned": false,
+      "sortOrder": 60,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:13:18.916Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_70819e1b.png"
+    },
+    {
+      "id": "local_ace4f9ba",
+      "categoryId": "cat_frontend_ecosystem",
+      "title": {
+        "zh-CN": "CSS Loaders",
+        "en": "CSS Loaders",
+        "ja": "CSS Loaders"
+      },
+      "description": {
+        "zh-CN": "有一大堆CSS加载动画",
+        "en": "Large collection of pure CSS loading animations",
+        "ja": "豊富なピュア CSS ローディングアニメーション集"
+      },
+      "url": "https://css-loaders.com/classic/",
+      "tags": [
+        "CSS"
+      ],
+      "pinned": false,
+      "sortOrder": 70,
+      "visibility": "public",
+      "createdAt": "2026-11-29T15:10:33.447Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_ace4f9ba.png"
     },
     {
       "id": "site_mdn",
-      "categoryId": "cat_dev_utilities",
+      "categoryId": "cat_local_7969585d",
       "title": {
         "zh-CN": "MDN Web Docs",
         "en": "MDN Web Docs",
@@ -531,41 +759,311 @@
         "ja": "HTML、CSS、Web API・ブラウザ標準の総合リファレンス"
       },
       "url": "https://developer.mozilla.org",
+      "iconUrl": "/favicons/site_mdn.png",
       "tags": [
         "Web",
         "Reference"
       ],
       "pinned": false,
-      "sortOrder": 3,
+      "sortOrder": 10,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_mdn.png"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
-      "id": "site_vercel",
-      "categoryId": "cat_dev_platform",
+      "id": "site_caniuse",
+      "categoryId": "cat_local_7969585d",
       "title": {
-        "zh-CN": "Vercel",
-        "en": "Vercel",
-        "ja": "Vercel"
+        "zh-CN": "Can I Use",
+        "en": "Can I Use",
+        "ja": "Can I Use"
       },
       "description": {
-        "zh-CN": "前端与全栈应用托管平台，Git 推送即刻预览部署",
-        "en": "Frontend cloud platform for instant Git previews & deployments",
-        "ja": "Git プッシュで即時プレビュー＆デプロイできるフロントエンドクラウド"
+        "zh-CN": "快速查询 CSS、JS 与 HTML 新特性在各浏览器中的兼容性",
+        "en": "Browser support tables for modern HTML, CSS, and JS features",
+        "ja": "モダンな HTML / CSS / JS 機能のブラウザ対応状況を素早く確認"
       },
-      "url": "https://vercel.com",
+      "url": "https://caniuse.com",
+      "iconUrl": "/favicons/site_caniuse.png",
       "tags": [
-        "Deploy",
-        "Cloud"
+        "Browser",
+        "CSS"
       ],
       "pinned": false,
-      "sortOrder": 2,
+      "sortOrder": 20,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_vercel.png"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "site_realtime_colors",
+      "categoryId": "cat_local_8974908a",
+      "title": {
+        "zh-CN": "Realtime Colors",
+        "en": "Realtime Colors",
+        "ja": "Realtime Colors"
+      },
+      "description": {
+        "zh-CN": "在真实网页布局中实时预览浅色与深色配色方案",
+        "en": "Visualize light and dark color palettes on a live website",
+        "ja": "実際の Web レイアウト上でライト／ダーク配色をリアルタイムプレビュー"
+      },
+      "url": "https://www.realtimecolors.com",
+      "iconUrl": "/favicons/site_realtime_colors.png",
+      "tags": [
+        "Color",
+        "Theme"
+      ],
+      "pinned": false,
+      "sortOrder": 10,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "site_dribbble",
+      "categoryId": "cat_local_8974908a",
+      "title": {
+        "zh-CN": "Dribbble",
+        "en": "Dribbble",
+        "ja": "Dribbble"
+      },
+      "description": {
+        "zh-CN": "全球设计师作品集与界面排版视觉灵感库",
+        "en": "Showcase platform for UI, illustration, and design inspiration",
+        "ja": "世界のデザイナーによる UI・イラスト作品のインスピレーション集"
+      },
+      "url": "https://dribbble.com",
+      "iconUrl": "/favicons/site_dribbble.png",
+      "tags": [
+        "Inspiration",
+        "Visual"
+      ],
+      "pinned": false,
+      "sortOrder": 20,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "site_figma",
+      "categoryId": "cat_local_8974908a",
+      "title": {
+        "zh-CN": "Figma",
+        "en": "Figma",
+        "ja": "Figma"
+      },
+      "description": {
+        "zh-CN": "在线协作 UI/UX 界面设计与原型交付工具",
+        "en": "Collaborative interface design and prototyping tool",
+        "ja": "オンライン共同編集に対応した UI/UX デザイン＆プロトタイピングツール"
+      },
+      "url": "https://www.figma.com",
+      "iconUrl": "/favicons/site_figma.png",
+      "tags": [
+        "Design",
+        "UI"
+      ],
+      "pinned": false,
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "site_chatgpt",
+      "categoryId": "cat_local_bea44079",
+      "title": {
+        "zh-CN": "ChatGPT",
+        "en": "ChatGPT",
+        "ja": "ChatGPT"
+      },
+      "description": {
+        "zh-CN": "擅长干活，但是防御性极强，不建议讨论方案",
+        "en": "Strong at execution, but overly defensive—not ideal for brainstorming",
+        "ja": "実務は得意だが防御的で、設計議論には不向き"
+      },
+      "url": "https://chatgpt.com",
+      "iconUrl": "/favicons/site_chatgpt.png",
+      "tags": [
+        "AI"
+      ],
+      "pinned": false,
+      "sortOrder": 10,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "site_claude",
+      "categoryId": "cat_local_bea44079",
+      "title": {
+        "zh-CN": "Claude",
+        "en": "Claude",
+        "ja": "Claude"
+      },
+      "description": {
+        "zh-CN": "你这辈子都是中国人",
+        "en": "Strict on China region checks",
+        "ja": "中国地域の制限に非常に厳しい AI"
+      },
+      "url": "https://claude.ai",
+      "iconUrl": "/favicons/site_claude.png",
+      "tags": [
+        "AI"
+      ],
+      "pinned": false,
+      "sortOrder": 20,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "local_6afcd886",
+      "categoryId": "cat_local_bea44079",
+      "title": {
+        "zh-CN": "deepseek",
+        "en": "DeepSeek",
+        "ja": "DeepSeek"
+      },
+      "description": {
+        "zh-CN": "蓝色大肥鱼",
+        "en": "The big blue whale AI",
+        "ja": "青いクジラの AI"
+      },
+      "url": "https://www.deepseek.com/",
+      "tags": [
+        "AI"
+      ],
+      "pinned": true,
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:53:59.859Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_6afcd886.ico"
+    },
+    {
+      "id": "local_814ed857",
+      "categoryId": "cat_local_bea44079",
+      "title": {
+        "zh-CN": "Gmini",
+        "en": "Gemini",
+        "ja": "Gemini"
+      },
+      "description": {
+        "zh-CN": "极其极其极其哈基米",
+        "en": "Super, ultra, mega Gemini",
+        "ja": "とにかくめちゃくちゃ Gemini"
+      },
+      "url": "https://gemini.google.com/app",
+      "tags": [
+        "AI"
+      ],
+      "pinned": false,
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:56:04.579Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_814ed857.png"
+    },
+    {
+      "id": "local_5138be7b",
+      "categoryId": "cat_local_bea44079",
+      "title": {
+        "zh-CN": "Antigravity",
+        "en": "Antigravity",
+        "ja": "Antigravity"
+      },
+      "description": {
+        "zh-CN": "模型很强，harness很烂。注意要归属地不是中国才能使用",
+        "en": "Strong models, rough harness; requires non-China IP region",
+        "ja": "モデルは強力だがハーネスは荒削り。中国以外の地域設定が必要"
+      },
+      "url": "https://antigravity.google/",
+      "tags": [
+        "AI",
+        "Agent"
+      ],
+      "pinned": false,
+      "sortOrder": 50,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:57:20.877Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_5138be7b.svg"
+    },
+    {
+      "id": "local_c4e63294",
+      "categoryId": "cat_local_bea44079",
+      "title": {
+        "zh-CN": "Google AI Studio",
+        "en": "Google AI Studio",
+        "ja": "Google AI Studio"
+      },
+      "description": {
+        "zh-CN": "Google AI套餐有送额度，可以用用",
+        "en": "Includes quota with Google AI plans, worth trying",
+        "ja": "Google AI プラン付属の無料枠が活用可能"
+      },
+      "url": "https://aistudio.google.com/",
+      "tags": [
+        "AI"
+      ],
+      "pinned": false,
+      "sortOrder": 60,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:58:44.673Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_c4e63294.png"
+    },
+    {
+      "id": "local_7222a51e",
+      "categoryId": "cat_local_bea44079",
+      "title": {
+        "zh-CN": "Antigravity Patcher",
+        "en": "Antigravity Patcher",
+        "ja": "Antigravity Patcher"
+      },
+      "description": {
+        "zh-CN": "取消Antigravity地区限制的妙妙小工具，但是试了下只有Antigravity能用",
+        "en": "Handy tool to bypass Antigravity region lock (Antigravity only)",
+        "ja": "Antigravity の地域制限を解除するツール（Antigravity 専用）"
+      },
+      "url": "https://github.com/trustybird/AvenCores-open-antigravity-patcher",
+      "tags": [
+        "AI",
+        "tool"
+      ],
+      "pinned": false,
+      "sortOrder": 70,
+      "visibility": "public",
+      "createdAt": "2026-11-29T15:00:25.822Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_7222a51e.svg"
+    },
+    {
+      "id": "local_48d8d62b",
+      "categoryId": "cat_local_bea44079",
+      "title": {
+        "zh-CN": "Claude Cage",
+        "en": "Claude Cage",
+        "ja": "Claude Cage"
+      },
+      "description": {
+        "zh-CN": "给Claude开个虚拟机关起来，防止他发现你是中国人",
+        "en": "Sandboxes Claude in a VM to isolate your environment and region",
+        "ja": "Claude を仮想環境内に隔離して実行するサンドボックス"
+      },
+      "url": "https://claude-cage.com/",
+      "tags": [
+        "AI",
+        "tool"
+      ],
+      "pinned": false,
+      "sortOrder": 80,
+      "visibility": "public",
+      "createdAt": "2026-11-29T15:01:30.961Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_48d8d62b.jpg"
     },
     {
       "id": "site_cloudflare",
@@ -581,241 +1079,316 @@
         "ja": "DNS、CDN、Pages 静的ホスティング、エッジ Workers プラットフォーム"
       },
       "url": "https://dash.cloudflare.com",
+      "iconUrl": "/favicons/site_cloudflare.png",
       "tags": [
         "CDN",
         "Edge"
       ],
-      "pinned": false,
-      "sortOrder": 3,
+      "pinned": true,
+      "sortOrder": 10,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_cloudflare.png"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
-      "id": "site_caniuse",
+      "id": "site_github",
+      "categoryId": "cat_dev_platform",
+      "title": {
+        "zh-CN": "GitHub",
+        "en": "GitHub",
+        "ja": "GitHub"
+      },
+      "description": {
+        "zh-CN": "开源代码仓库、Actions 自动部署与 Pages 托管",
+        "en": "Code hosting, CI/CD Actions, and static site deployments",
+        "ja": "ソースコード管理、CI/CD Actions、静的サイトホスティング"
+      },
+      "url": "https://github.com",
+      "iconUrl": "/favicons/site_github.svg",
+      "tags": [
+        "Git",
+        "OpenSource"
+      ],
+      "pinned": true,
+      "sortOrder": 20,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "site_zod",
+      "categoryId": "cat_dev_platform",
+      "title": {
+        "zh-CN": "Zod 校验库",
+        "en": "Zod Validation",
+        "ja": "Zod バリデーション"
+      },
+      "description": {
+        "zh-CN": "TypeScript 优先的运行时 Schema 校验，数据迁移好帮手",
+        "en": "TypeScript-first schema validation for safe data migrations",
+        "ja": "安全なデータ移行に役立つ TypeScript ファーストの実行時スキーマ検証"
+      },
+      "url": "https://zod.dev",
+      "iconUrl": "/favicons/site_zod.png",
+      "tags": [
+        "Schema",
+        "TS"
+      ],
+      "pinned": false,
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "site_vercel",
+      "categoryId": "cat_dev_platform",
+      "title": {
+        "zh-CN": "Vercel",
+        "en": "Vercel",
+        "ja": "Vercel"
+      },
+      "description": {
+        "zh-CN": "前端与全栈应用托管平台，Git 推送即刻预览部署",
+        "en": "Frontend cloud platform for instant Git previews & deployments",
+        "ja": "Git プッシュで即時プレビュー＆デプロイできるフロントエンドクラウド"
+      },
+      "url": "https://vercel.com",
+      "iconUrl": "/favicons/site_vercel.png",
+      "tags": [
+        "Deploy",
+        "Cloud"
+      ],
+      "pinned": false,
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "local_3c9cb47a",
       "categoryId": "cat_dev_utilities",
       "title": {
-        "zh-CN": "Can I Use",
-        "en": "Can I Use",
-        "ja": "Can I Use"
+        "zh-CN": "小米ROM",
+        "en": "Xiaomi ROM",
+        "ja": "Xiaomi ROM"
       },
       "description": {
-        "zh-CN": "快速查询 CSS、JS 与 HTML 新特性在各浏览器中的兼容性",
-        "en": "Browser support tables for modern HTML, CSS, and JS features",
-        "ja": "モダンな HTML / CSS / JS 機能のブラウザ対応状況を素早く確認"
+        "zh-CN": "下载小米手机官方ROM的网站",
+        "en": "Official Xiaomi smartphone ROM download archive",
+        "ja": "Xiaomi スマートフォン公式 ROM ダウンロードサイト"
       },
-      "url": "https://caniuse.com",
+      "url": "https://xiaomirom.com/",
       "tags": [
-        "Browser",
-        "CSS"
+        "小米",
+        "ROM"
       ],
       "pinned": false,
-      "sortOrder": 4,
+      "sortOrder": 10,
       "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_caniuse.png"
+      "createdAt": "2026-11-29T15:05:55.855Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
-      "id": "site_hoppscotch",
+      "id": "local_c4e120e7",
       "categoryId": "cat_dev_utilities",
       "title": {
-        "zh-CN": "Hoppscotch",
-        "en": "Hoppscotch",
-        "ja": "Hoppscotch"
+        "zh-CN": "OpenYYY",
+        "en": "OpenYYY",
+        "ja": "OpenYYY"
       },
       "description": {
-        "zh-CN": "轻量开源的网页端 REST / GraphQL 接口调试工具",
-        "en": "Open-source browser-based API request & testing client",
-        "ja": "オープンソースの軽量 Web ベース API テスト・デバッグツール"
+        "zh-CN": "在线云音乐格式转换",
+        "en": "Online NetEase Cloud Music format converter",
+        "ja": "オンライン音楽ファイル形式変換ツール"
       },
-      "url": "https://hoppscotch.io",
+      "url": "https://convert.freelrc.com/",
       "tags": [
-        "API",
-        "Debug"
+        "Music",
+        "网易云"
       ],
       "pinned": false,
-      "sortOrder": 5,
+      "sortOrder": 20,
       "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_hoppscotch.png"
+      "createdAt": "2026-11-29T15:14:17.446Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_c4e120e7.png"
     },
     {
-      "id": "site_shadcn",
-      "categoryId": "cat_design_ui",
+      "id": "local_d91429b4",
+      "categoryId": "cat_dev_utilities",
       "title": {
-        "zh-CN": "shadcn/ui",
-        "en": "shadcn/ui",
-        "ja": "shadcn/ui"
+        "zh-CN": "Tinypng",
+        "en": "TinyPNG",
+        "ja": "TinyPNG"
       },
       "description": {
-        "zh-CN": "可复制源码的高质量 React + Tailwind 组件参考",
-        "en": "Accessible, copy-and-paste React + Tailwind UI components",
-        "ja": "コピーして使える高品質な React + Tailwind UI コンポーネント集"
+        "zh-CN": "在线图片压缩工具",
+        "en": "Online PNG, WebP, and JPEG image compressor",
+        "ja": "オンライン画像圧縮ツール"
       },
-      "url": "https://ui.shadcn.com",
+      "url": "https://tinypng.com/",
       "tags": [
-        "Components",
-        "React"
+        "image",
+        "tool"
       ],
-      "pinned": false,
-      "sortOrder": 1,
+      "pinned": true,
+      "sortOrder": 30,
       "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_shadcn.png"
+      "createdAt": "2026-11-29T15:15:19.184Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_d91429b4.png"
     },
     {
-      "id": "site_realtime_colors",
-      "categoryId": "cat_design_visual",
+      "id": "local_6b621419",
+      "categoryId": "cat_local_27da1beb",
       "title": {
-        "zh-CN": "Realtime Colors",
-        "en": "Realtime Colors",
-        "ja": "Realtime Colors"
+        "zh-CN": "廖雪峰的官方网站",
+        "en": "Liao Xuefeng's Site",
+        "ja": "廖雪峰公式サイト"
       },
       "description": {
-        "zh-CN": "在真实网页布局中实时预览浅色与深色配色方案",
-        "en": "Visualize light and dark color palettes on a live website",
-        "ja": "実際の Web レイアウト上でライト／ダーク配色をリアルタイムプレビュー"
+        "zh-CN": "廖雪峰的网站，虽然教程种类不多，但是写的挺好的，通俗易懂",
+        "en": "Clear, approachable programming tutorials (Git, Java, Python)",
+        "ja": "分かりやすく丁寧なプログラミング解説サイト"
       },
-      "url": "https://www.realtimecolors.com",
+      "url": "https://liaoxuefeng.com/index.html",
       "tags": [
-        "Color",
-        "Theme"
+        "教程",
+        "git",
+        "Java",
+        "区块链"
       ],
       "pinned": false,
-      "sortOrder": 1,
+      "sortOrder": 10,
       "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_realtime_colors.png"
+      "createdAt": "2026-11-29T14:21:11.799Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_6b621419.png"
     },
     {
-      "id": "site_figma",
-      "categoryId": "cat_design_visual",
+      "id": "local_8af07712",
+      "categoryId": "cat_local_27da1beb",
       "title": {
-        "zh-CN": "Figma",
-        "en": "Figma",
-        "ja": "Figma"
+        "zh-CN": "菜鸟教程",
+        "en": "Runoob",
+        "ja": "菜鳥教程 (Runoob)"
       },
       "description": {
-        "zh-CN": "在线协作 UI/UX 界面设计与原型交付工具",
-        "en": "Collaborative interface design and prototyping tool",
-        "ja": "オンライン共同編集に対応した UI/UX デザイン＆プロトタイピングツール"
+        "zh-CN": "种类多样，清晰明了的教程网站",
+        "en": "Comprehensive and beginner-friendly programming tutorials",
+        "ja": "幅広い分野を網羅した初心者向けプログラミング入門サイト"
       },
-      "url": "https://www.figma.com",
+      "url": "https://www.runoob.com/",
       "tags": [
-        "Design",
-        "UI"
+        "教程",
+        "Dev"
       ],
       "pinned": false,
-      "sortOrder": 2,
+      "sortOrder": 20,
       "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_figma.png"
+      "createdAt": "2026-11-29T14:21:57.105Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_8af07712.png"
     },
     {
-      "id": "site_dribbble",
-      "categoryId": "cat_design_visual",
+      "id": "local_9544b9d5",
+      "categoryId": "cat_local_27da1beb",
       "title": {
-        "zh-CN": "Dribbble",
-        "en": "Dribbble",
-        "ja": "Dribbble"
+        "zh-CN": "W3school",
+        "en": "W3School (CN)",
+        "ja": "W3School (CN)"
       },
       "description": {
-        "zh-CN": "全球设计师作品集与界面排版视觉灵感库",
-        "en": "Showcase platform for UI, illustration, and design inspiration",
-        "ja": "世界のデザイナーによる UI・イラスト作品のインスピレーション集"
+        "zh-CN": "W3school，感觉比菜鸟教程详细一点",
+        "en": "Detailed web technology references and tutorials",
+        "ja": "Web 技術の詳細なリファレンス・チュートリアルサイト"
       },
-      "url": "https://dribbble.com",
+      "url": "https://www.w3school.com.cn/",
       "tags": [
-        "Inspiration",
-        "Visual"
+        "教程"
       ],
       "pinned": false,
-      "sortOrder": 3,
+      "sortOrder": 30,
       "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_dribbble.png"
+      "createdAt": "2026-11-29T14:23:59.603Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_9544b9d5.svg"
     },
     {
-      "id": "site_google_fonts",
-      "categoryId": "cat_design_ui",
+      "id": "local_b7af8ac3",
+      "categoryId": "cat_local_27da1beb",
       "title": {
-        "zh-CN": "Google Fonts",
-        "en": "Google Fonts",
-        "ja": "Google Fonts"
+        "zh-CN": "面试鸭",
+        "en": "Mianshiya",
+        "ja": "面試鴨"
       },
       "description": {
-        "zh-CN": "免费开源 Web 字体库与排版配对参考",
-        "en": "Open-source web typography catalog and pairing explorer",
-        "ja": "無料で使えるオープンソースの Web フォントカタログ"
+        "zh-CN": "程序员面试八股好工具",
+        "en": "Software engineering interview question bank and prep tool",
+        "ja": "エンジニア向けの面接対策・問題集サイト"
       },
-      "url": "https://fonts.google.com",
+      "url": "https://www.mianshiya.com/",
       "tags": [
-        "Fonts",
-        "Typography"
+        "面试",
+        "八股"
       ],
       "pinned": false,
-      "sortOrder": 3,
+      "sortOrder": 40,
       "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_google_fonts.png"
+      "createdAt": "2026-11-29T15:07:02.388Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_b7af8ac3.png"
     },
     {
-      "id": "site_radix",
-      "categoryId": "cat_design_ui",
+      "id": "local_53f789b6",
+      "categoryId": "cat_local_27da1beb",
       "title": {
-        "zh-CN": "Radix UI",
-        "en": "Radix UI",
-        "ja": "Radix UI"
+        "zh-CN": "You Dont Know JS",
+        "en": "You Don't Know JS",
+        "ja": "You Don't Know JS"
       },
       "description": {
-        "zh-CN": "无样式、强无障碍支持的 React 底层交互原语",
-        "en": "Unstyled, accessible React primitives for design systems",
-        "ja": "アクセシビリティに優れたスタイルなしの React UI プリミティブ"
+        "zh-CN": "深入浅出的JS教程，非常适合深入学习",
+        "en": "Deep-dive book series into JavaScript core mechanisms",
+        "ja": "JavaScript の本質を深く学べる名著チュートリアル"
       },
-      "url": "https://www.radix-ui.com",
+      "url": "https://github.com/getify/You-Dont-Know-JS",
       "tags": [
-        "A11y",
-        "Primitives"
+        "教程",
+        "Javascript"
       ],
       "pinned": false,
-      "sortOrder": 2,
+      "sortOrder": 50,
       "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_radix.svg"
+      "createdAt": "2026-11-29T15:08:22.315Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_53f789b6.svg"
     },
     {
-      "id": "site_bilibili",
-      "categoryId": "cat_daily_community",
+      "id": "local_8e79317d",
+      "categoryId": "cat_local_27da1beb",
       "title": {
-        "zh-CN": "哔哩哔哩",
-        "en": "Bilibili",
-        "ja": "Bilibili (ビリビリ)"
+        "zh-CN": "力扣",
+        "en": "LeetCode CN",
+        "ja": "LeetCode CN"
       },
       "description": {
-        "zh-CN": "前端教程、技术分享与日常摸鱼放松",
-        "en": "Tech tutorials, developer talks, and daily videos",
-        "ja": "開発チュートリアルや技術解説動画、日々の息抜きに"
+        "zh-CN": "刷题专用",
+        "en": "Coding interview algorithm practice platform",
+        "ja": "アルゴリズム・コーディング問題演習サイト"
       },
-      "url": "https://www.bilibili.com",
+      "url": "https://leetcode.cn/",
       "tags": [
-        "Video",
-        "Learning"
+        "教程",
+        "leetcode"
       ],
       "pinned": false,
-      "sortOrder": 1,
+      "sortOrder": 60,
       "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_bilibili.png"
+      "createdAt": "2026-11-29T15:09:21.011Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_8e79317d.png"
     },
     {
       "id": "site_hackernews",
@@ -831,66 +1404,16 @@
         "ja": "世界のエンジニアによる最新技術・スタートアップ・個人開発コミュニティ"
       },
       "url": "https://news.ycombinator.com",
+      "iconUrl": "/favicons/site_hackernews.ico",
       "tags": [
         "Tech",
         "Community"
       ],
       "pinned": false,
-      "sortOrder": 2,
+      "sortOrder": 10,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_hackernews.ico"
-    },
-    {
-      "id": "site_chatgpt",
-      "categoryId": "cat_daily_ai",
-      "title": {
-        "zh-CN": "ChatGPT",
-        "en": "ChatGPT",
-        "ja": "ChatGPT"
-      },
-      "description": {
-        "zh-CN": "日常编码问答、文案整理与多模态 AI 对话助手",
-        "en": "Conversational AI assistant for coding, writing & research",
-        "ja": "コーディング質問や文章作成に役立つ対話型 AI アシスタント"
-      },
-      "url": "https://chatgpt.com",
-      "tags": [
-        "AI",
-        "Assistant"
-      ],
-      "pinned": true,
-      "sortOrder": 1,
-      "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_chatgpt.png"
-    },
-    {
-      "id": "site_claude",
-      "categoryId": "cat_daily_ai",
-      "title": {
-        "zh-CN": "Claude",
-        "en": "Claude",
-        "ja": "Claude"
-      },
-      "description": {
-        "zh-CN": "擅长代码架构分析与长文本理解的 AI 助手",
-        "en": "AI assistant built for thoughtful reasoning and coding",
-        "ja": "コード設計の相談や長文読解に強い AI アシスタント"
-      },
-      "url": "https://claude.ai",
-      "tags": [
-        "AI",
-        "Coding"
-      ],
-      "pinned": true,
-      "sortOrder": 2,
-      "visibility": "public",
-      "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_claude.png"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "site_youtube",
@@ -906,16 +1429,16 @@
         "ja": "技術カンファレンス講演や開発チュートリアルの動画プラットフォーム"
       },
       "url": "https://www.youtube.com",
+      "iconUrl": "/favicons/site_youtube.png",
       "tags": [
         "Video",
         "Tech"
       ],
-      "pinned": false,
-      "sortOrder": 3,
+      "pinned": true,
+      "sortOrder": 20,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_youtube.png"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "site_v2ex",
@@ -931,16 +1454,16 @@
         "ja": "開発者・クリエイター向けの技術＆情報交換コミュニティ"
       },
       "url": "https://www.v2ex.com",
+      "iconUrl": "/favicons/site_v2ex.png",
       "tags": [
         "Community",
         "Dev"
       ],
       "pinned": false,
-      "sortOrder": 4,
+      "sortOrder": 30,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_v2ex.png"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "site_producthunt",
@@ -956,16 +1479,16 @@
         "ja": "毎日リリースされる最新アプリ・開発ツール・AI サービスの発掘サイト"
       },
       "url": "https://www.producthunt.com",
+      "iconUrl": "/favicons/site_producthunt.ico",
       "tags": [
         "Product",
         "Launch"
       ],
       "pinned": false,
-      "sortOrder": 5,
+      "sortOrder": 40,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_producthunt.ico"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
     },
     {
       "id": "site_sspai",
@@ -981,16 +1504,992 @@
         "ja": "仕事効率化アプリやワークフロー、デジタル活用術のメディア"
       },
       "url": "https://sspai.com",
+      "iconUrl": "/favicons/site_sspai.ico",
       "tags": [
         "Efficiency",
         "Reading"
       ],
       "pinned": false,
-      "sortOrder": 6,
+      "sortOrder": 50,
       "visibility": "public",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-01-01T00:00:00.000Z",
-      "iconUrl": "/favicons/site_sspai.ico"
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "local_2acabdaa",
+      "categoryId": "cat_local_37b979f0",
+      "title": {
+        "zh-CN": "Bangumi",
+        "en": "Bangumi",
+        "ja": "Bangumi"
+      },
+      "description": {
+        "zh-CN": "番组计划。二次元婆罗门论坛，番剧评分比较有参考价值，还可以记录追番进度",
+        "en": "ACG database, community ratings, and anime watch-progress tracker",
+        "ja": "アニメ・ゲームの評価データベース＆視聴進捗記録コミュニティ"
+      },
+      "url": "https://bgm.tv/",
+      "tags": [
+        "ACG",
+        "论坛"
+      ],
+      "pinned": true,
+      "sortOrder": 10,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:50:54.658Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_2acabdaa.png"
+    },
+    {
+      "id": "local_d58c17ae",
+      "categoryId": "cat_local_37b979f0",
+      "title": {
+        "zh-CN": "萌娘百科",
+        "en": "Moegirlpedia",
+        "ja": "萌娘百科"
+      },
+      "description": {
+        "zh-CN": "挺好用的ACG wiki，但是广告越来越多了",
+        "en": "Comprehensive Chinese ACG encyclopedia wiki",
+        "ja": "情報量の多い中国語圏の ACG 百科事典 Wiki"
+      },
+      "url": "https://zh.moegirl.org.cn/",
+      "tags": [
+        "ACG",
+        "百科",
+        "wiki"
+      ],
+      "pinned": true,
+      "sortOrder": 20,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:35:24.769Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_d58c17ae.png"
+    },
+    {
+      "id": "local_cc62f9e8",
+      "categoryId": "cat_local_37b979f0",
+      "title": {
+        "zh-CN": "ACG喵导航",
+        "en": "ACG Miao Nav",
+        "ja": "ACG みゃおナビ"
+      },
+      "description": {
+        "zh-CN": "个人常用的ACG导航站，东西很多",
+        "en": "Rich curated directory of ACG websites and resources",
+        "ja": "リソースが豊富な定番 ACG 総合リンク集"
+      },
+      "url": "https://www.miaoaaa.com/",
+      "tags": [
+        "ACG",
+        "导航站"
+      ],
+      "pinned": true,
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:48:37.113Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_cc62f9e8.png"
+    },
+    {
+      "id": "local_1b659069",
+      "categoryId": "cat_local_37b979f0",
+      "title": {
+        "zh-CN": "哔哩哔哩游戏wiki",
+        "en": "Bilibili Game Wiki",
+        "ja": "Bilibili ゲーム Wiki"
+      },
+      "description": {
+        "zh-CN": "b站的游戏wiki，虽然东西不少，但是非常难用",
+        "en": "Bilibili's game wiki hub with large content coverage",
+        "ja": "Bilibili 運営の総合ゲーム攻略 Wiki"
+      },
+      "url": "https://wiki.biligame.com/wiki/%E9%A6%96%E9%A1%B5",
+      "tags": [
+        "百科",
+        "wiki",
+        "ACG"
+      ],
+      "pinned": false,
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:32:46.008Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_1b659069.ico"
+    },
+    {
+      "id": "local_e7dac3bd",
+      "categoryId": "cat_local_37b979f0",
+      "title": {
+        "zh-CN": "偶像大师灰姑娘wiki",
+        "en": "Cinderella Girls Wiki",
+        "ja": "デレマス中国語 Wiki"
+      },
+      "description": {
+        "zh-CN": "偶像大师灰姑娘女孩中文wiki，明明是b站的，但是b站wiki上搜不到",
+        "en": "Chinese wiki for The Idolmaster Cinderella Girls",
+        "ja": "アイドルマスター シンデレラガールズの中国語 Wiki"
+      },
+      "url": "https://wiki.biligame.com/imascg/%E9%A6%96%E9%A1%B5",
+      "tags": [
+        "ACG",
+        "wiki",
+        "偶像大师"
+      ],
+      "pinned": false,
+      "sortOrder": 50,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:33:59.950Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_e7dac3bd.ico"
+    },
+    {
+      "id": "local_9418e539",
+      "categoryId": "cat_local_2140e346",
+      "title": {
+        "zh-CN": "蜜柑计划",
+        "en": "Mikan Project",
+        "ja": "Mikan Project"
+      },
+      "description": {
+        "zh-CN": "个人最常用的番剧种子下载站",
+        "en": "Clean seasonal anime torrent tracker and RSS feed",
+        "ja": "定番のシーズン別アニメトレント配信サイト"
+      },
+      "url": "https://mikanani.me/",
+      "tags": [
+        "ACG",
+        "番剧",
+        "下载"
+      ],
+      "pinned": true,
+      "sortOrder": 10,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:16:11.862Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_9418e539.png"
+    },
+    {
+      "id": "local_572c4343",
+      "categoryId": "cat_local_2140e346",
+      "title": {
+        "zh-CN": "萌番组",
+        "en": "Bangumi.moe",
+        "ja": "萌番組 (Bangumi.moe)"
+      },
+      "description": {
+        "zh-CN": "Bangumi的种子下载网站",
+        "en": "Anime release and torrent aggregator site",
+        "ja": "アニメ作品のトレント集約サイト"
+      },
+      "url": "https://bangumi.moe/",
+      "tags": [
+        "ACG",
+        "番剧",
+        "下载"
+      ],
+      "pinned": false,
+      "sortOrder": 20,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:15:21.777Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_572c4343.svg"
+    },
+    {
+      "id": "local_40927410",
+      "categoryId": "cat_local_2140e346",
+      "title": {
+        "zh-CN": "ACG.RIP",
+        "en": "ACG.RIP",
+        "ja": "ACG.RIP"
+      },
+      "url": "https://acg.rip/",
+      "tags": [
+        "ACG",
+        "番剧",
+        "番剧下载"
+      ],
+      "pinned": false,
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:16:38.663Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_40927410.png"
+    },
+    {
+      "id": "local_c33261fe",
+      "categoryId": "cat_local_2140e346",
+      "title": {
+        "zh-CN": "动漫花园",
+        "en": "DMHY",
+        "ja": "動漫花園 (DMHY)"
+      },
+      "description": {
+        "zh-CN": "很早时候就用过的下载站",
+        "en": "Long-standing ACG torrent and fansub archive",
+        "ja": "老舗のアニメ・字幕トレントアーカイブサイト"
+      },
+      "url": "https://share.dmhy.org/",
+      "tags": [
+        "ACG",
+        "番剧",
+        "下载"
+      ],
+      "pinned": false,
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:22:47.124Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_c33261fe.jpg"
+    },
+    {
+      "id": "local_7871b812",
+      "categoryId": "cat_local_2140e346",
+      "title": {
+        "zh-CN": "Anime字幕论坛",
+        "en": "Anime Sub Forum",
+        "ja": "アニメ字幕フォーラム"
+      },
+      "description": {
+        "zh-CN": "可以找番的中文字幕",
+        "en": "Forum for Chinese anime subtitles and timing resources",
+        "ja": "アニメの中国語字幕ファイルが見つかるフォーラム"
+      },
+      "url": "https://bbs.acgrip.com/",
+      "tags": [
+        "ACG",
+        "番剧",
+        "下载"
+      ],
+      "pinned": false,
+      "sortOrder": 50,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:38:56.074Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_7871b812.png"
+    },
+    {
+      "id": "site_bilibili",
+      "categoryId": "cat_local_ce170089",
+      "title": {
+        "zh-CN": "哔哩哔哩",
+        "en": "Bilibili",
+        "ja": "Bilibili (ビリビリ)"
+      },
+      "description": {
+        "zh-CN": "B站",
+        "en": "Bilibili video platform",
+        "ja": "Bilibili 動画サイト"
+      },
+      "url": "https://www.bilibili.com",
+      "iconUrl": "/favicons/site_bilibili.png",
+      "tags": [
+        "Video",
+        "Learning",
+        "ACG"
+      ],
+      "pinned": true,
+      "sortOrder": 10,
+      "visibility": "public",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z"
+    },
+    {
+      "id": "local_94820d81",
+      "categoryId": "cat_local_ce170089",
+      "title": {
+        "zh-CN": "AcFun",
+        "en": "AcFun",
+        "ja": "AcFun"
+      },
+      "description": {
+        "zh-CN": "老资历",
+        "en": "Veteran Chinese ACG danmaku video platform",
+        "ja": "老舗の中国 ACG 弾幕動画サイト"
+      },
+      "url": "https://www.acfun.cn/",
+      "tags": [
+        "Video",
+        "ACG"
+      ],
+      "pinned": false,
+      "sortOrder": 20,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:19:39.311Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_94820d81.ico"
+    },
+    {
+      "id": "local_404ae1ba",
+      "categoryId": "cat_local_ce170089",
+      "title": {
+        "zh-CN": "巴哈姆特",
+        "en": "Bahamut Anime Crazy",
+        "ja": "バハムートアニメ"
+      },
+      "description": {
+        "zh-CN": "有地区限制，但是番还挺全",
+        "en": "Taiwanese anime streaming platform (region-restricted, large catalog)",
+        "ja": "台湾の公式アニメ配信サービス（地域制限あり・作品豊富）"
+      },
+      "url": "https://ani.gamer.com.tw/",
+      "tags": [
+        "ACG",
+        "Video",
+        "番剧",
+        "动画疯"
+      ],
+      "pinned": false,
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:25:06.333Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_404ae1ba.ico"
+    },
+    {
+      "id": "local_65546fdc",
+      "categoryId": "cat_local_ce170089",
+      "title": {
+        "zh-CN": "Kazumi",
+        "en": "Kazumi",
+        "ja": "Kazumi"
+      },
+      "description": {
+        "zh-CN": "一个聚合了多个来源的看番软件",
+        "en": "Multi-source anime streaming aggregator app",
+        "ja": "複数ソースを統合したアニメ視聴アプリ"
+      },
+      "url": "https://kazumi.app/",
+      "tags": [
+        "ACG",
+        "番剧"
+      ],
+      "pinned": false,
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:05:42.813Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_65546fdc.png"
+    },
+    {
+      "id": "local_0fa07a01",
+      "categoryId": "cat_local_ce170089",
+      "title": {
+        "zh-CN": "NicoNico",
+        "en": "NicoNico",
+        "ja": "ニコニコ動画"
+      },
+      "description": {
+        "zh-CN": "日本人",
+        "en": "Japanese danmaku video and ACG community platform",
+        "ja": "日本の老舗弾幕動画・ACG コミュニティサイト"
+      },
+      "url": "https://www.nicovideo.jp/",
+      "tags": [
+        "ACG",
+        "video",
+        "番剧"
+      ],
+      "pinned": false,
+      "sortOrder": 50,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:07:03.571Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_0fa07a01.png"
+    },
+    {
+      "id": "local_6518c499",
+      "categoryId": "cat_local_2800e8d9",
+      "title": {
+        "zh-CN": "Steam",
+        "en": "Steam",
+        "ja": "Steam"
+      },
+      "description": {
+        "zh-CN": "Steam，别下错了",
+        "en": "Official Steam PC gaming storefront",
+        "ja": "公式 Steam PC ゲームプラットフォーム"
+      },
+      "url": "https://store.steampowered.com/",
+      "tags": [
+        "Game"
+      ],
+      "pinned": false,
+      "sortOrder": 10,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:44:45.294Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_6518c499.ico"
+    },
+    {
+      "id": "local_f928b59d",
+      "categoryId": "cat_local_2800e8d9",
+      "title": {
+        "zh-CN": "风灵月影",
+        "en": "FLiNG Trainer",
+        "ja": "FLiNG トレーナー"
+      },
+      "description": {
+        "zh-CN": "风灵月影，手残专用",
+        "en": "PC single-player game trainer repository",
+        "ja": "PC シングルプレイゲーム用トレーナー配布サイト"
+      },
+      "url": "https://flingtrainer.com/",
+      "tags": [
+        "Game"
+      ],
+      "pinned": false,
+      "sortOrder": 20,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:42:51.056Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_f928b59d.png"
+    },
+    {
+      "id": "local_61a7f090",
+      "categoryId": "cat_local_2800e8d9",
+      "title": {
+        "zh-CN": "3DM",
+        "en": "3DMGAME",
+        "ja": "3DMGAME"
+      },
+      "description": {
+        "zh-CN": "找一些汉化和补丁还不错",
+        "en": "Chinese gaming portal for mods, patches, and translations",
+        "ja": "ゲームの MOD・パッチ・中国語化情報サイト"
+      },
+      "url": "https://www.3dmgame.com/",
+      "tags": [
+        "Game"
+      ],
+      "pinned": false,
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:43:57.902Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_61a7f090.png"
+    },
+    {
+      "id": "local_0740b667",
+      "categoryId": "cat_local_2800e8d9",
+      "title": {
+        "zh-CN": "Epic",
+        "en": "Epic Games Store",
+        "ja": "Epic Games ストア"
+      },
+      "description": {
+        "zh-CN": "有时候会送不少好游戏，其他不如Steam",
+        "en": "PC game store known for weekly free game giveaways",
+        "ja": "週替わりの無料ゲーム配布が人気の PC ゲームストア"
+      },
+      "url": "https://store.epicgames.com/",
+      "tags": [
+        "Game"
+      ],
+      "pinned": false,
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:46:34.282Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_0740b667.png"
+    },
+    {
+      "id": "local_b6a1c59d",
+      "categoryId": "cat_local_2800e8d9",
+      "title": {
+        "zh-CN": "宝可梦中文官网",
+        "en": "Pokémon China",
+        "ja": "ポケモン中国公式サイト"
+      },
+      "url": "https://www.pokemon.cn/",
+      "tags": [
+        "Game",
+        "Pokemon"
+      ],
+      "pinned": false,
+      "sortOrder": 50,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:53:35.040Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_b6a1c59d.ico"
+    },
+    {
+      "id": "local_9df7855a",
+      "categoryId": "cat_local_2800e8d9",
+      "title": {
+        "zh-CN": "宝可梦官网",
+        "en": "Pokémon Center JP",
+        "ja": "ポケモンセンターオンライン"
+      },
+      "url": "https://www.pokemoncenter-online.com/",
+      "tags": [
+        "Game",
+        "Pokemon"
+      ],
+      "pinned": false,
+      "sortOrder": 60,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:54:09.678Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_9df7855a.png"
+    },
+    {
+      "id": "local_46e44402",
+      "categoryId": "cat_local_2800e8d9",
+      "title": {
+        "zh-CN": "宝可梦百科",
+        "en": "52Poke Wiki",
+        "ja": "52Poke ポケモン百科"
+      },
+      "description": {
+        "zh-CN": "查宝可梦属性和技能很方便",
+        "en": "Chinese Pokémon encyclopedia for types, moves, and stats",
+        "ja": "タイプ・技・種族値を調べやすい中国語ポケモン Wiki"
+      },
+      "url": "https://wiki.52poke.com/",
+      "tags": [
+        "wiki",
+        "Game",
+        "Pokemon"
+      ],
+      "pinned": false,
+      "sortOrder": 70,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:55:29.774Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_46e44402.ico"
+    },
+    {
+      "id": "local_ff4e1d34",
+      "categoryId": "cat_local_2800e8d9",
+      "title": {
+        "zh-CN": "Nintendo",
+        "en": "Nintendo JP",
+        "ja": "任天堂公式サイト"
+      },
+      "description": {
+        "zh-CN": "任天堂日本官网",
+        "en": "Nintendo official Japanese website",
+        "ja": "任天堂の日本公式サイト"
+      },
+      "url": "https://www.nintendo.com/",
+      "tags": [
+        "Game",
+        "Nintendo"
+      ],
+      "pinned": false,
+      "sortOrder": 80,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:56:36.341Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_ff4e1d34.png"
+    },
+    {
+      "id": "local_387ba8fb",
+      "categoryId": "cat_local_2800e8d9",
+      "title": {
+        "zh-CN": "任天堂香港官网",
+        "en": "Nintendo HK",
+        "ja": "任天堂香港公式サイト"
+      },
+      "description": {
+        "zh-CN": "更适合中国宝宝体质",
+        "en": "Nintendo official Hong Kong website",
+        "ja": "任天堂の香港公式サイト"
+      },
+      "url": "https://www.nintendo.com/hk/index.html",
+      "tags": [
+        "Game",
+        "Nintendo"
+      ],
+      "pinned": true,
+      "sortOrder": 90,
+      "visibility": "public",
+      "createdAt": "2026-11-29T13:57:35.850Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_387ba8fb.png"
+    },
+    {
+      "id": "local_ae6b4cad",
+      "categoryId": "cat_local_2c461ea9",
+      "title": {
+        "zh-CN": "Neburst",
+        "en": "Neburst",
+        "ja": "Neburst"
+      },
+      "description": {
+        "zh-CN": "目前在用的云服务器，网络质量不错，价格有点贵",
+        "en": "Cloud VPS provider with great network routing (premium pricing)",
+        "ja": "通信品質が良好なクラウド VPS（価格はやや高め）"
+      },
+      "url": "https://neburst.com/",
+      "tags": [
+        "Cloud",
+        "奶爸云",
+        "server"
+      ],
+      "pinned": false,
+      "sortOrder": 10,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:31:42.973Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_ae6b4cad.svg"
+    },
+    {
+      "id": "local_848e3adc",
+      "categoryId": "cat_local_2c461ea9",
+      "title": {
+        "zh-CN": "Gomami",
+        "en": "Gomami",
+        "ja": "Gomami"
+      },
+      "description": {
+        "zh-CN": "狗妈云，质量口碑都不错",
+        "en": "Cloud VPS provider with solid network reputation",
+        "ja": "安定したネットワーク品質で評判のクラウド VPS"
+      },
+      "url": "https://gomami.io/",
+      "tags": [
+        "Cloud",
+        "server",
+        "狗妈"
+      ],
+      "pinned": false,
+      "sortOrder": 20,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:32:32.235Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_848e3adc.png"
+    },
+    {
+      "id": "local_ba8813c2",
+      "categoryId": "cat_local_2c461ea9",
+      "title": {
+        "zh-CN": "Dmit",
+        "en": "DMIT",
+        "ja": "DMIT"
+      },
+      "description": {
+        "zh-CN": "口碑不错的厂商，但是老是没货",
+        "en": "Well-regarded VPS provider, frequently out of stock",
+        "ja": "評判は高いが常に在庫切れになりやすい VPS 事業者"
+      },
+      "url": "https://www.dmit.io/",
+      "tags": [
+        "Cloud",
+        "server"
+      ],
+      "pinned": false,
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:34:23.140Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_ba8813c2.png"
+    },
+    {
+      "id": "local_35f706ee",
+      "categoryId": "cat_local_2c461ea9",
+      "title": {
+        "zh-CN": "Bandwagon",
+        "en": "BandwagonHost",
+        "ja": "BandwagonHost"
+      },
+      "description": {
+        "zh-CN": "搬瓦工。口碑不错的老牌厂商。",
+        "en": "Established, reliable VPS provider (BandwagonHost)",
+        "ja": "実績と信頼のある老舗 VPS 事業者（BandwagonHost）"
+      },
+      "url": "https://bandwagonhost.com/",
+      "tags": [
+        "Cloud",
+        "server",
+        "搬瓦工"
+      ],
+      "pinned": false,
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:35:36.401Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_35f706ee.svg"
+    },
+    {
+      "id": "local_2b145934",
+      "categoryId": "cat_local_2c461ea9",
+      "title": {
+        "zh-CN": "ProxyLane",
+        "en": "ProxyLane",
+        "ja": "ProxyLane"
+      },
+      "description": {
+        "zh-CN": "ISP提供商，IP纯净度还不错，价格小贵",
+        "en": "Clean-IP residential ISP VPS provider (premium pricing)",
+        "ja": "IP 清浄度の高い ISP 系 VPS サービス（やや高価）"
+      },
+      "url": "https://proxylane.dev/",
+      "tags": [
+        "ISP",
+        "IP"
+      ],
+      "pinned": false,
+      "sortOrder": 50,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:36:31.589Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_2b145934.png"
+    },
+    {
+      "id": "local_011e5e98",
+      "categoryId": "cat_local_3c59c779",
+      "title": {
+        "zh-CN": "DigVPS",
+        "en": "DigVPS",
+        "ja": "DigVPS"
+      },
+      "description": {
+        "zh-CN": "不错的评测网站，维护积极，评测很有参考价值",
+        "en": "Actively maintained VPS benchmark and review site",
+        "ja": "積極更新されている参考価値の高い VPS ベンチマークサイト"
+      },
+      "url": "https://digvps.com/",
+      "tags": [
+        "Cloud",
+        "server"
+      ],
+      "pinned": false,
+      "sortOrder": 10,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:39:07.066Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_011e5e98.png"
+    },
+    {
+      "id": "local_4e3c8d32",
+      "categoryId": "cat_local_3c59c779",
+      "title": {
+        "zh-CN": "虚拟易购",
+        "en": "VPStarter",
+        "ja": "VPStarter"
+      },
+      "description": {
+        "zh-CN": "延迟测速数据及时，内容丰富，就是AI浓度略高",
+        "en": "Timely VPS latency benchmarks and provider tracker",
+        "ja": "遅延計測データの更新が速い VPS 比較・計測サイト"
+      },
+      "url": "https://vpstarter.com/",
+      "tags": [
+        "Cloud",
+        "server"
+      ],
+      "pinned": false,
+      "sortOrder": 20,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:40:30.337Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_4e3c8d32.png"
+    },
+    {
+      "id": "local_a2d64d2c",
+      "categoryId": "cat_local_3c59c779",
+      "title": {
+        "zh-CN": "NodeSeek",
+        "en": "NodeSeek",
+        "ja": "NodeSeek"
+      },
+      "description": {
+        "zh-CN": "活跃度和真实度很高的论坛",
+        "en": "Active cloud server, VPS, and network tech community",
+        "ja": "VPS・ネットワーク関連の活発な技術コミュニティ"
+      },
+      "url": "https://www.nodeseek.com/",
+      "tags": [
+        "Cloud",
+        "论坛"
+      ],
+      "pinned": false,
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:43:36.983Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_a2d64d2c.png"
+    },
+    {
+      "id": "local_fb3a6c83",
+      "categoryId": "cat_local_3c59c779",
+      "title": {
+        "zh-CN": "主机测评",
+        "en": "Zhujiceping",
+        "ja": "主機測評"
+      },
+      "description": {
+        "zh-CN": "老牌测评站，但是偏AFF站，只看数据就行",
+        "en": "Long-running VPS review portal (useful for benchmark data)",
+        "ja": "老舗の VPS レビューサイト（実測データ参照向け）"
+      },
+      "url": "https://www.zhujiceping.com/",
+      "tags": [
+        "Cloud",
+        "论坛"
+      ],
+      "pinned": false,
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:44:53.544Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_fb3a6c83.png"
+    },
+    {
+      "id": "local_a299ae69",
+      "categoryId": "cat_local_613fcbc4",
+      "title": {
+        "zh-CN": "ITDOG",
+        "en": "ITDOG",
+        "ja": "ITDOG"
+      },
+      "description": {
+        "zh-CN": "可以测多地ping、追踪路由的工具",
+        "en": "Multi-region ping, traceroute, and HTTP speed test toolkit",
+        "ja": "多地点からの Ping・経路追跡・速度計測ツール"
+      },
+      "url": "https://www.itdog.cn/",
+      "tags": [
+        "IP",
+        "tool"
+      ],
+      "pinned": false,
+      "sortOrder": 10,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:46:30.532Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_a299ae69.ico"
+    },
+    {
+      "id": "local_1c88e7bb",
+      "categoryId": "cat_local_613fcbc4",
+      "title": {
+        "zh-CN": "Ping0",
+        "en": "Ping0",
+        "ja": "Ping0"
+      },
+      "description": {
+        "zh-CN": "查看IP端的风险值和欺诈评分",
+        "en": "Check IP fraud score, ASN type, and risk profile",
+        "ja": "IP アドレスのリスク値や詐欺スコアを確認するツール"
+      },
+      "url": "https://ping0.cc/",
+      "tags": [
+        "IP",
+        "tool"
+      ],
+      "pinned": false,
+      "sortOrder": 20,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:47:23.425Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_1c88e7bb.png"
+    },
+    {
+      "id": "local_0e201204",
+      "categoryId": "cat_local_613fcbc4",
+      "title": {
+        "zh-CN": "IPinfo",
+        "en": "IPinfo",
+        "ja": "IPinfo"
+      },
+      "description": {
+        "zh-CN": "看IP归属地和标记",
+        "en": "IP geolocation, ASN, and privacy flag lookup",
+        "ja": "IP の位置情報・ASN・属性ラベル照会ツール"
+      },
+      "url": "https://ipinfo.io/",
+      "tags": [
+        "IP",
+        "tool"
+      ],
+      "pinned": false,
+      "sortOrder": 30,
+      "visibility": "public",
+      "createdAt": "2026-11-29T14:48:53.505Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_0e201204.png"
+    },
+    {
+      "id": "local_d7df984a",
+      "categoryId": "cat_local_613fcbc4",
+      "title": {
+        "zh-CN": "樱花穿透",
+        "en": "Sakura Frp",
+        "ja": "Sakura Frp"
+      },
+      "description": {
+        "zh-CN": "临时内网穿透用挺方便",
+        "en": "Convenient NAT traversal and intranet tunneling service",
+        "ja": "一時的な NAT 越え・イントラネット公開に便利なトンネルサービス"
+      },
+      "url": "https://www.natfrp.com/",
+      "tags": [
+        "FRP"
+      ],
+      "pinned": false,
+      "sortOrder": 40,
+      "visibility": "public",
+      "createdAt": "2026-11-29T15:12:00.648Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_d7df984a.ico"
+    },
+    {
+      "id": "local_9a44e96d",
+      "categoryId": "cat_local_613fcbc4",
+      "title": {
+        "zh-CN": "I Tell You",
+        "en": "ITELLYOU",
+        "ja": "ITELLYOU"
+      },
+      "description": {
+        "zh-CN": "Windows等系统资源站",
+        "en": "Original Windows & OS ISO checksum and image archive",
+        "ja": "Windows 等の純正 OS イメージ・リソースアーカイブ"
+      },
+      "url": "https://msdn.itellyou.cn/",
+      "tags": [
+        "system",
+        "tool"
+      ],
+      "pinned": false,
+      "sortOrder": 50,
+      "visibility": "public",
+      "createdAt": "2026-11-29T15:13:12.257Z",
+      "updatedAt": "2026-11-29T15:30:00.000Z",
+      "iconUrl": "/favicons/local_9a44e96d.png"
     }
-  ]
+  ],
+  "preferences": {
+    "defaultSearchEngine": "google",
+    "openInNewTab": true,
+    "showClock": true,
+    "hiddenPublicItemIds": [],
+    "hiddenPrivateItemIds": [],
+    "deletedPublicItemIds": [],
+    "accentTheme": "sky",
+    "sidebarCollapsed": false,
+    "viewMode": "card",
+    "sectionViewModes": {
+      "pinned": "icon",
+      "cat_dev_tools": "card",
+      "cat_frontend": "card"
+    },
+    "pinnedOrder": [
+      "site_bilibili",
+      "local_9418e539",
+      "site_youtube",
+      "site_tailwind",
+      "site_cloudflare",
+      "local_2acabdaa",
+      "site_github",
+      "local_d58c17ae",
+      "local_cc62f9e8",
+      "local_387ba8fb",
+      "local_6afcd886",
+      "local_d91429b4"
+    ]
+  }
 }

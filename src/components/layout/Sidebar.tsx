@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type DragEvent } from "react";
 import {
+  ArrowUpDown,
+  Check,
   ChevronRight,
   Compass,
   EyeOff,
   FolderPlus,
+  GripVertical,
   LayoutGrid,
   Lock,
   PanelLeftClose,
@@ -15,6 +18,7 @@ import {
 import type { NavCategory } from "@/lib/data/schema";
 import { buildCategoryTree } from "@/lib/data/category-tree";
 import { useI18n } from "@/lib/i18n/context";
+import { useFlipLayout } from "@/hooks/useFlipLayout";
 import { CategoryIcon } from "@/lib/icons";
 import {
   Collapsible,
@@ -46,6 +50,28 @@ interface SidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   onOpenManageCategories: () => void;
+  onReorderCategories: (orderedIds: string[]) => Promise<void>;
+}
+
+interface DraggedCategoryState {
+  id: string;
+  parentId: string | null;
+}
+
+function reorderIdList(
+  ids: string[],
+  sourceId: string,
+  targetId: string
+): string[] | null {
+  const fromIndex = ids.indexOf(sourceId);
+  const toIndex = ids.indexOf(targetId);
+  if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) {
+    return null;
+  }
+  const next = [...ids];
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, moved);
+  return next;
 }
 
 /**
@@ -64,16 +90,38 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
   onOpenManageCategories,
+  onReorderCategories,
 }: SidebarProps) {
   const { t, localize } = useI18n();
   const [expandedOverrides, setExpandedOverrides] = useState<
     Record<string, boolean>
   >({});
+  const [sortMode, setSortMode] = useState(false);
+  const [previewCategories, setPreviewCategories] = useState<
+    NavCategory[] | null
+  >(null);
+  const [draggedCat, setDraggedCat] = useState<DraggedCategoryState | null>(
+    null
+  );
+  const lastSwapRef = useRef<{ targetId: string; at: number } | null>(null);
+  const latestSiblingOrderRef = useRef<string[] | null>(null);
+
+  const effectiveCategories = previewCategories ?? categories;
 
   const categoryTree = useMemo(
-    () => buildCategoryTree(categories),
-    [categories]
+    () => buildCategoryTree(effectiveCategories),
+    [effectiveCategories]
   );
+
+  const categoryLayoutKey = useMemo(
+    () =>
+      effectiveCategories.map((c) => `${c.id}:${c.sortOrder}`).join("|"),
+    [effectiveCategories]
+  );
+
+  const { registerElement, capture } = useFlipLayout(categoryLayoutKey, {
+    duration: 200,
+  });
 
   const firstRootWithChildrenId = useMemo(
     () =>
@@ -100,6 +148,85 @@ export function Sidebar({
       setExpandedOverrides((prev) => ({ ...prev, [parentId]: true }));
     }
     handleSelect(parentId);
+  };
+
+  const resetDragState = () => {
+    setDraggedCat(null);
+    setPreviewCategories(null);
+    lastSwapRef.current = null;
+    latestSiblingOrderRef.current = null;
+  };
+
+  const commitCategoryDrag = () => {
+    const orderedIds = latestSiblingOrderRef.current;
+    resetDragState();
+    if (orderedIds && orderedIds.length > 0) {
+      void onReorderCategories(orderedIds);
+    }
+  };
+
+  const handleCategoryDragStart = (
+    event: DragEvent<HTMLElement>,
+    id: string,
+    parentId: string | null
+  ) => {
+    if (!sortMode) return;
+    event.stopPropagation();
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", id);
+    setPreviewCategories(categories);
+    setDraggedCat({ id, parentId });
+    lastSwapRef.current = null;
+    latestSiblingOrderRef.current = null;
+  };
+
+  const handleCategoryDragOver = (
+    event: DragEvent<HTMLElement>,
+    targetId: string,
+    targetParentId: string | null,
+    siblingIds: string[]
+  ) => {
+    if (!sortMode || !draggedCat || draggedCat.parentId !== targetParentId) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = "move";
+    if (draggedCat.id === targetId) {
+      return;
+    }
+
+    const now = event.timeStamp;
+    if (lastSwapRef.current && now - lastSwapRef.current.at < 230) {
+      return;
+    }
+
+    const nextIds = reorderIdList(siblingIds, draggedCat.id, targetId);
+    if (!nextIds) return;
+
+    capture();
+    lastSwapRef.current = { targetId, at: now };
+    latestSiblingOrderRef.current = nextIds;
+
+    const orderMap = new Map(nextIds.map((id, idx) => [id, (idx + 1) * 10]));
+    setPreviewCategories((prev) =>
+      (prev ?? categories).map((cat) =>
+        orderMap.has(cat.id)
+          ? { ...cat, sortOrder: orderMap.get(cat.id)! }
+          : cat
+      )
+    );
+  };
+
+  const handleCategoryDrop = (
+    event: DragEvent<HTMLElement>,
+    targetParentId: string | null
+  ) => {
+    if (!sortMode || !draggedCat) return;
+    if (draggedCat.parentId !== targetParentId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    commitCategoryDrag();
   };
 
   const navItemClass = (active: boolean) =>
@@ -204,27 +331,70 @@ export function Sidebar({
             <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
               {t.actions.navigation}
             </p>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCloseMobile();
-                    onOpenManageCategories();
-                  }}
-                  aria-label={t.actions.manageCategories}
-                  className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-surface-muted hover:text-accent-text dark:text-slate-500"
-                >
-                  <FolderPlus className="h-3.5 w-3.5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                {t.actions.manageCategories}
-              </TooltipContent>
-            </Tooltip>
+            <div className="flex items-center gap-1">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSortMode((prev) => !prev);
+                      resetDragState();
+                    }}
+                    aria-label={
+                      sortMode
+                        ? t.actions.doneSorting
+                        : t.actions.sortCategories
+                    }
+                    aria-pressed={sortMode}
+                    className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg transition ${
+                      sortMode
+                        ? "bg-accent text-white hover:bg-accent-hover"
+                        : "text-slate-400 hover:bg-surface-muted hover:text-accent-text dark:text-slate-500"
+                    }`}
+                  >
+                    {sortMode ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <ArrowUpDown className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  {sortMode ? t.actions.doneSorting : t.actions.sortCategories}
+                </TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onCloseMobile();
+                      onOpenManageCategories();
+                    }}
+                    aria-label={t.actions.manageCategories}
+                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-surface-muted hover:text-accent-text dark:text-slate-500"
+                  >
+                    <FolderPlus className="h-3.5 w-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  {t.actions.manageCategories}
+                </TooltipContent>
+              </Tooltip>
+            </div>
           </div>
+
+          {sortMode && (
+            <p className="mx-1 rounded-lg bg-accent-soft px-2.5 py-1.5 text-[11px] font-medium text-accent-text animate-ui-fade-in">
+              {t.actions.categorySortHint}
+            </p>
+          )}
+
           {categoryTree.roots.map((root) => {
+            const rootIds = categoryTree.roots.map((item) => item.id);
             const children = categoryTree.childrenByParent.get(root.id) ?? [];
+            const childIds = children.map((item) => item.id);
             const hasChildren = children.length > 0;
             const expanded = hasChildren && isParentExpanded(root.id);
             const aggregatedCount =
@@ -234,16 +404,34 @@ export function Sidebar({
                 0
               );
             const isRootSelected = selectedFilter === root.id;
+            const isRootDragging = draggedCat?.id === root.id;
 
             if (!hasChildren) {
               return (
                 <button
                   key={root.id}
+                  ref={registerElement(root.id)}
                   type="button"
-                  onClick={() => handleSelect(root.id)}
-                  className={navItemClass(isRootSelected)}
+                  draggable={sortMode}
+                  onDragStart={(e) => handleCategoryDragStart(e, root.id, null)}
+                  onDragOver={(e) =>
+                    handleCategoryDragOver(e, root.id, null, rootIds)
+                  }
+                  onDrop={(e) => handleCategoryDrop(e, null)}
+                  onDragEnd={commitCategoryDrag}
+                  onClick={() => {
+                    if (!sortMode) handleSelect(root.id);
+                  }}
+                  className={`${navItemClass(isRootSelected)} ${
+                    sortMode ? "cursor-grab active:cursor-grabbing" : ""
+                  } ${
+                    isRootDragging ? "bg-accent-soft/75 opacity-60" : ""
+                  }`}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
+                    {sortMode && (
+                      <GripVertical className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    )}
                     <CategoryIcon
                       name={root.icon}
                       className="h-4 w-4 shrink-0"
@@ -258,110 +446,162 @@ export function Sidebar({
             }
 
             return (
-              <Collapsible
-                key={root.id}
-                open={expanded}
-                onOpenChange={(nextOpen) =>
-                  setExpandedOverrides((prev) => ({
-                    ...prev,
-                    [root.id]: nextOpen,
-                  }))
-                }
-              >
-                <div
-                  className={`flex w-full items-center rounded-xl transition ${
-                    isRootSelected
-                      ? "bg-accent-soft font-semibold text-accent-text"
-                      : "font-medium text-slate-600 hover:bg-surface-muted hover:text-foreground dark:text-slate-400 dark:hover:text-slate-100"
-                  }`}
+              <div key={root.id} ref={registerElement(root.id)}>
+                <Collapsible
+                  open={expanded}
+                  onOpenChange={(nextOpen) =>
+                    setExpandedOverrides((prev) => ({
+                      ...prev,
+                      [root.id]: nextOpen,
+                    }))
+                  }
                 >
-                  <button
-                    type="button"
-                    onClick={() => handleSelectParent(root.id, true)}
-                    className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 py-2.5 pr-1 pl-3 text-left text-sm"
+                  <div
+                    draggable={sortMode}
+                    onDragStart={(e) =>
+                      handleCategoryDragStart(e, root.id, null)
+                    }
+                    onDragOver={(e) =>
+                      handleCategoryDragOver(e, root.id, null, rootIds)
+                    }
+                    onDrop={(e) => handleCategoryDrop(e, null)}
+                    onDragEnd={commitCategoryDrag}
+                    className={`flex w-full items-center rounded-xl transition ${
+                      isRootSelected
+                        ? "bg-accent-soft font-semibold text-accent-text"
+                        : "font-medium text-slate-600 hover:bg-surface-muted hover:text-foreground dark:text-slate-400 dark:hover:text-slate-100"
+                    } ${sortMode ? "cursor-grab active:cursor-grabbing" : ""} ${
+                      isRootDragging ? "bg-accent-soft/75 opacity-60" : ""
+                    }`}
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <CategoryIcon
-                        name={root.icon}
-                        className="h-4 w-4 shrink-0"
-                      />
-                      <span className="truncate">{localize(root.name)}</span>
-                    </span>
-                    <span className="font-mono text-xs opacity-70">
-                      {aggregatedCount}
-                    </span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!sortMode) handleSelectParent(root.id, true);
+                      }}
+                      className={`flex min-w-0 flex-1 items-center justify-between gap-2 py-2.5 pr-1 pl-3 text-left text-sm ${
+                        sortMode
+                          ? "cursor-grab active:cursor-grabbing"
+                          : "cursor-pointer"
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        {sortMode && (
+                          <GripVertical className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                        )}
+                        <CategoryIcon
+                          name={root.icon}
+                          className="h-4 w-4 shrink-0"
+                        />
+                        <span className="truncate">{localize(root.name)}</span>
+                      </span>
+                      <span className="font-mono text-xs opacity-70">
+                        {aggregatedCount}
+                      </span>
+                    </button>
 
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <CollapsibleTrigger asChild>
-                        <button
-                          type="button"
-                          aria-label={
-                            expanded
-                              ? t.actions.collapseSubcategories
-                              : t.actions.expandSubcategories
-                          }
-                          className={`mr-1.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-lg transition ${
-                            isRootSelected
-                              ? "text-accent-text/80 hover:bg-accent/15 hover:text-accent-text"
-                              : "text-slate-400 hover:bg-surface-hover hover:text-foreground dark:text-slate-500"
-                          }`}
-                        >
-                          <ChevronRight
-                            className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                              expanded ? "rotate-90" : ""
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <CollapsibleTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label={
+                              expanded
+                                ? t.actions.collapseSubcategories
+                                : t.actions.expandSubcategories
+                            }
+                            className={`mr-1.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-lg transition ${
+                              isRootSelected
+                                ? "text-accent-text/80 hover:bg-accent/15 hover:text-accent-text"
+                                : "text-slate-400 hover:bg-surface-hover hover:text-foreground dark:text-slate-500"
                             }`}
-                          />
-                        </button>
-                      </CollapsibleTrigger>
-                    </TooltipTrigger>
-                    <TooltipContent side="right">
-                      {expanded
-                        ? t.actions.collapseSubcategories
-                        : t.actions.expandSubcategories}
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
-
-                <CollapsibleContent>
-                  <div className="mt-1 space-y-1">
-                    {children.map((child) => {
-                      const isChildSelected = selectedFilter === child.id;
-                      const childCount = counts.byCategory[child.id] ?? 0;
-                      return (
-                        <button
-                          key={child.id}
-                          type="button"
-                          onClick={() => handleSelect(child.id)}
-                          className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl py-2 pr-3 pl-7 text-[13px] transition ${
-                            isChildSelected
-                              ? "bg-accent-soft font-semibold text-accent-text"
-                              : "font-medium text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-400 dark:hover:text-slate-100"
-                          }`}
-                        >
-                          <span className="flex min-w-0 items-center gap-2">
-                            <span
-                              aria-hidden="true"
-                              className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
-                                isChildSelected
-                                  ? "bg-accent"
-                                  : "bg-slate-400/70 dark:bg-slate-500"
+                          >
+                            <ChevronRight
+                              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                                expanded ? "rotate-90" : ""
                               }`}
                             />
-                            <span className="truncate">
-                              {localize(child.name)}
-                            </span>
-                          </span>
-                          <span className="font-mono text-xs opacity-70">
-                            {childCount}
-                          </span>
-                        </button>
-                      );
-                    })}
+                          </button>
+                        </CollapsibleTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent side="right">
+                        {expanded
+                          ? t.actions.collapseSubcategories
+                          : t.actions.expandSubcategories}
+                      </TooltipContent>
+                    </Tooltip>
                   </div>
-                </CollapsibleContent>
-              </Collapsible>
+
+                  <CollapsibleContent>
+                    <div className="mt-1 space-y-1">
+                      {children.map((child) => {
+                        const isChildSelected = selectedFilter === child.id;
+                        const childCount = counts.byCategory[child.id] ?? 0;
+                        const isChildDragging = draggedCat?.id === child.id;
+
+                        return (
+                          <button
+                            key={child.id}
+                            ref={registerElement(child.id)}
+                            type="button"
+                            draggable={sortMode}
+                            onDragStart={(e) =>
+                              handleCategoryDragStart(e, child.id, root.id)
+                            }
+                            onDragOver={(e) =>
+                              handleCategoryDragOver(
+                                e,
+                                child.id,
+                                root.id,
+                                childIds
+                              )
+                            }
+                            onDrop={(e) => handleCategoryDrop(e, root.id)}
+                            onDragEnd={commitCategoryDrag}
+                            onClick={() => {
+                              if (!sortMode) handleSelect(child.id);
+                            }}
+                            className={`flex w-full items-center justify-between gap-2 rounded-xl py-2 pr-3 pl-7 text-[13px] transition ${
+                              isChildSelected
+                                ? "bg-accent-soft font-semibold text-accent-text"
+                                : "font-medium text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-400 dark:hover:text-slate-100"
+                            } ${
+                              sortMode
+                                ? "cursor-grab active:cursor-grabbing"
+                                : "cursor-pointer"
+                            } ${
+                              isChildDragging
+                                ? "bg-accent-soft/75 opacity-60"
+                                : ""
+                            }`}
+                          >
+                            <span className="flex min-w-0 items-center gap-2">
+                              {sortMode ? (
+                                <GripVertical className="h-3 w-3 shrink-0 text-slate-400" />
+                              ) : (
+                                <span
+                                  aria-hidden="true"
+                                  className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
+                                    isChildSelected
+                                      ? "bg-accent"
+                                      : "bg-slate-400/70 dark:bg-slate-500"
+                                  }`}
+                                />
+                              )}
+                              <span className="truncate">
+                                {localize(child.name)}
+                              </span>
+                            </span>
+                            <span className="font-mono text-xs opacity-70">
+                              {childCount}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+              </div>
             );
           })}
         </div>
@@ -386,9 +626,9 @@ export function Sidebar({
 
   return (
     <>
-      {/* 桌面端固定左侧边栏（支持平滑收起/展开） */}
+      {/* 桌面端固定左侧边栏（透明底色融入画布，支持平滑收起/展开） */}
       <aside
-        className={`sticky top-0 hidden h-screen shrink-0 bg-surface transition-[width] duration-[280ms] ease-[var(--ease-out-expo)] lg:flex ${
+        className={`sticky top-0 hidden h-screen shrink-0 bg-transparent transition-[width] duration-[280ms] ease-[var(--ease-out-expo)] lg:flex ${
           desktopCollapsed ? "w-0 overflow-hidden" : "w-60 overflow-hidden"
         }`}
       >

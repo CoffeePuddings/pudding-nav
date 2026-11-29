@@ -1,6 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import seedJson from "@/data/nav-seed.json";
 import { AppProviders } from "@/components/providers/AppProviders";
+import { ACCENT_THEMES, type AccentTheme } from "@/lib/data/schema";
 import "./globals.css";
+
+const SEED_ACCENT: AccentTheme =
+  typeof seedJson.preferences?.accentTheme === "string" &&
+  (ACCENT_THEMES as readonly string[]).includes(seedJson.preferences.accentTheme)
+    ? (seedJson.preferences.accentTheme as AccentTheme)
+    : "sky";
 
 export const metadata: Metadata = {
   title: {
@@ -14,8 +22,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f4f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#121316" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f8fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#16181c" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -25,7 +33,12 @@ const ACCENT_INIT_SCRIPT = `(function(){try{var raw=localStorage.getItem("puddin
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning className="h-full antialiased">
+    <html
+      lang="zh-CN"
+      data-accent={SEED_ACCENT}
+      suppressHydrationWarning
+      className="h-full antialiased"
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: ACCENT_INIT_SCRIPT }} />
         <noscript>

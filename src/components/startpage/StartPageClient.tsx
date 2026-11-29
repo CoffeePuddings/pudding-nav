@@ -1,7 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type DragEvent,
+} from "react";
+import {
+  ArrowUpDown,
+  Check,
   ChevronRight,
   Compass,
   EyeOff,
@@ -22,6 +31,7 @@ import { buildCategoryTree } from "@/lib/data/category-tree";
 import { useI18n } from "@/lib/i18n/context";
 import { CategoryIcon } from "@/lib/icons";
 import { useNavStore } from "@/hooks/useNavStore";
+import { useFlipLayout } from "@/hooks/useFlipLayout";
 import { Sidebar, type SpecialFilter } from "@/components/layout/Sidebar";
 import { FloatingActionDock } from "@/components/layout/FloatingActionDock";
 import {
@@ -47,6 +57,15 @@ import { DataMigrationModal } from "./DataMigrationModal";
 
 interface StartPageClientProps {
   initialSeed: NavDataset;
+}
+
+type CardDragZone = "pinned" | "hidden" | "regular";
+
+type SubcategoryDisplayMode = "all" | "grouped";
+
+interface CardDragTarget {
+  itemId: string;
+  zone: CardDragZone;
 }
 
 // 分钟级外部订阅时钟，既避免 hydration mismatch 又符合 React 19 最佳实践
@@ -115,9 +134,13 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     preferences,
     isHydrated,
     addCategory,
+    updateCategory,
     deleteCategory,
+    reorderCategories,
     addItem,
     updateItem,
+    reorderItems,
+    reorderPinnedItems,
     hideItem,
     restoreItem,
     permanentlyDeleteItem,
@@ -136,8 +159,8 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
   const [selectedFilter, setSelectedFilter] = useState<string | SpecialFilter>(
     "all"
   );
-  const [groupSubFilters, setGroupSubFilters] = useState<
-    Record<string, string>
+  const [groupDisplayModes, setGroupDisplayModes] = useState<
+    Record<string, SubcategoryDisplayMode>
   >({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -146,6 +169,63 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
   const [isMigrationOpen, setIsMigrationOpen] = useState(false);
   const [pendingPermanentDeleteItem, setPendingPermanentDeleteItem] =
     useState<NavItem | null>(null);
+  const [cardSortMode, setCardSortMode] = useState(false);
+  const [previewItems, setPreviewItems] = useState<NavItem[] | null>(null);
+  const [previewHiddenItems, setPreviewHiddenItems] = useState<
+    NavItem[] | null
+  >(null);
+  const [previewPinnedOrder, setPreviewPinnedOrder] = useState<string[] | null>(
+    null
+  );
+  const [dragCard, setDragCard] = useState<CardDragTarget | null>(null);
+  const [dragOverGroupId, setDragOverGroupId] = useState<string | null>(null);
+  const lastCardSwapRef = useRef<{ key: string; at: number } | null>(null);
+  const pendingCardUpdatesRef = useRef<Array<{
+    id: string;
+    sortOrder: number;
+    categoryId?: string;
+  }> | null>(null);
+  const pendingPinnedOrderRef = useRef<string[] | null>(null);
+  const dragCancelledRef = useRef(false);
+
+  const effectiveItems = previewItems ?? items;
+  const effectiveHiddenItems = previewHiddenItems ?? hiddenItems;
+  const effectivePinnedOrder = useMemo(
+    () => previewPinnedOrder ?? preferences.pinnedOrder ?? [],
+    [previewPinnedOrder, preferences.pinnedOrder]
+  );
+
+  const cardsLayoutKey = useMemo(
+    () =>
+      [
+        ...effectiveItems.map((i) => `${i.id}:${i.categoryId}:${i.sortOrder}`),
+        ...effectiveHiddenItems.map((i) => `h:${i.id}:${i.sortOrder}`),
+        `p:${effectivePinnedOrder.join(",")}`,
+      ].join("|"),
+    [effectiveItems, effectiveHiddenItems, effectivePinnedOrder]
+  );
+
+  const { registerElement: registerCardElement, capture: captureCardLayout } =
+    useFlipLayout(cardsLayoutKey, { duration: 220 });
+
+  useEffect(() => {
+    if (!dragCard) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        dragCancelledRef.current = true;
+        setPreviewItems(null);
+        setPreviewHiddenItems(null);
+        setPreviewPinnedOrder(null);
+        setDragCard(null);
+        setDragOverGroupId(null);
+        pendingCardUpdatesRef.current = null;
+        pendingPinnedOrderRef.current = null;
+        lastCardSwapRef.current = null;
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [dragCard]);
 
   // 水合完成后再同步主题色到根元素，避免覆盖 <head> 内联脚本的预设值
   useEffect(() => {
@@ -237,7 +317,7 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
   const filteredItems = useMemo(() => {
     if (selectedFilter === "hidden") return [];
 
-    return items.filter((item) => {
+    const matched = effectiveItems.filter((item) => {
       if (selectedFilter === "pinned" && !item.pinned) return false;
       if (selectedFilter === "private" && item.visibility !== "private")
         return false;
@@ -246,14 +326,36 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
       }
       return matchesSearchTokens(item, searchTokens);
     });
-  }, [items, selectedFilter, selectedSubtreeIds, searchTokens]);
+
+    if (selectedFilter === "pinned") {
+      const orderMap = new Map(
+        effectivePinnedOrder.map((id, idx) => [id, idx])
+      );
+      return [...matched].sort((a, b) => {
+        const idxA = orderMap.get(a.id);
+        const idxB = orderMap.get(b.id);
+        if (idxA !== undefined && idxB !== undefined) return idxA - idxB;
+        if (idxA !== undefined) return -1;
+        if (idxB !== undefined) return 1;
+        return a.sortOrder - b.sortOrder;
+      });
+    }
+
+    return matched;
+  }, [
+    effectiveItems,
+    effectivePinnedOrder,
+    selectedFilter,
+    selectedSubtreeIds,
+    searchTokens,
+  ]);
 
   const filteredHiddenItems = useMemo(() => {
     if (selectedFilter !== "hidden") return [];
-    return hiddenItems.filter((item) =>
+    return effectiveHiddenItems.filter((item) =>
       matchesSearchTokens(item, searchTokens)
     );
-  }, [hiddenItems, selectedFilter, searchTokens]);
+  }, [effectiveHiddenItems, selectedFilter, searchTokens]);
 
   const showGroupedByCategory =
     selectedFilter === "all" && !isActivelyLocalSearching;
@@ -272,10 +374,18 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     }
   };
 
-  const pinnedItems = useMemo(
-    () => items.filter((item) => item.pinned),
-    [items]
-  );
+  const pinnedItems = useMemo(() => {
+    const pinned = effectiveItems.filter((item) => item.pinned);
+    const orderMap = new Map(effectivePinnedOrder.map((id, idx) => [id, idx]));
+    return pinned.sort((a, b) => {
+      const idxA = orderMap.get(a.id);
+      const idxB = orderMap.get(b.id);
+      if (idxA !== undefined && idxB !== undefined) return idxA - idxB;
+      if (idxA !== undefined) return -1;
+      if (idxB !== undefined) return 1;
+      return a.sortOrder - b.sortOrder;
+    });
+  }, [effectiveItems, effectivePinnedOrder]);
 
   const selectedCategory = categoryTree.categoryById.get(selectedFilter);
   const selectedParent = selectedCategory?.parentId
@@ -299,6 +409,253 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
   const hiddenViewMode = getSectionViewMode("hidden");
 
   const viewKey = `${selectedFilter}:${isActivelyLocalSearching ? "searching" : "browse"}`;
+  const isCardSorting = cardSortMode && !isActivelyLocalSearching;
+
+  const resetCardDragState = () => {
+    setDragCard(null);
+    setDragOverGroupId(null);
+    setPreviewItems(null);
+    setPreviewHiddenItems(null);
+    setPreviewPinnedOrder(null);
+    lastCardSwapRef.current = null;
+    pendingCardUpdatesRef.current = null;
+    pendingPinnedOrderRef.current = null;
+    dragCancelledRef.current = false;
+  };
+
+  const commitCardDrag = () => {
+    const pinnedOrder = pendingPinnedOrderRef.current;
+    const updates = pendingCardUpdatesRef.current;
+    const wasCancelled = dragCancelledRef.current;
+    resetCardDragState();
+    if (wasCancelled) return;
+    if (pinnedOrder && pinnedOrder.length > 0) {
+      void reorderPinnedItems(pinnedOrder);
+    } else if (updates && updates.length > 0) {
+      void reorderItems(updates);
+    }
+  };
+
+  const handleToggleCardSortMode = () => {
+    setCardSortMode((prev) => !prev);
+    resetCardDragState();
+  };
+
+  const applyLiveCardUpdates = (
+    targetZone: CardDragZone,
+    updates: Array<{ id: string; sortOrder: number; categoryId?: string }>
+  ) => {
+    const updateMap = new Map(updates.map((u) => [u.id, u]));
+    pendingCardUpdatesRef.current = updates;
+
+    if (targetZone === "hidden") {
+      setPreviewHiddenItems((prev) =>
+        (prev ?? hiddenItems)
+          .map((entry) => {
+            const patch = updateMap.get(entry.id);
+            return patch ? { ...entry, sortOrder: patch.sortOrder } : entry;
+          })
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+      );
+      return;
+    }
+
+    setPreviewItems((prev) =>
+      (prev ?? items)
+        .map((entry) => {
+          const patch = updateMap.get(entry.id);
+          if (!patch) return entry;
+          return {
+            ...entry,
+            sortOrder: patch.sortOrder,
+            categoryId: patch.categoryId ?? entry.categoryId,
+          };
+        })
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+    );
+  };
+
+  const handleLiveHoverCard = (
+    event: DragEvent<HTMLDivElement>,
+    targetZone: CardDragZone,
+    targetItem: NavItem,
+    targetList: NavItem[],
+    groupRootId?: string
+  ) => {
+    if (!isCardSorting || !dragCard || dragCard.zone !== targetZone) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = "move";
+    if (groupRootId && dragOverGroupId !== groupRootId) {
+      setDragOverGroupId(groupRootId);
+    }
+
+    if (dragCard.itemId === targetItem.id) {
+      return;
+    }
+
+    const swapKey = `${targetZone}:${targetItem.id}`;
+    const now = event.timeStamp;
+    if (lastCardSwapRef.current && now - lastCardSwapRef.current.at < 250) {
+      return;
+    }
+
+    const sourcePool =
+      targetZone === "hidden" ? effectiveHiddenItems : effectiveItems;
+    const sourceItem = sourcePool.find((entry) => entry.id === dragCard.itemId);
+    if (!sourceItem) return;
+
+    const existingIndex = targetList.findIndex(
+      (entry) => entry.id === sourceItem.id
+    );
+    const targetIndex = targetList.findIndex(
+      (entry) => entry.id === targetItem.id
+    );
+    if (targetIndex === -1) return;
+
+    const reordered = [...targetList];
+    if (existingIndex !== -1) {
+      const [moved] = reordered.splice(existingIndex, 1);
+      reordered.splice(targetIndex, 0, moved);
+    } else {
+      reordered.splice(targetIndex, 0, sourceItem);
+    }
+
+    captureCardLayout();
+    lastCardSwapRef.current = { key: swapKey, at: now };
+
+    if (targetZone === "pinned") {
+      const nextPinnedIds = reordered.map((entry) => entry.id);
+      pendingPinnedOrderRef.current = nextPinnedIds;
+      setPreviewPinnedOrder(nextPinnedIds);
+      return;
+    }
+
+    const shouldUpdateCategory =
+      targetZone === "regular" &&
+      sourceItem.categoryId !== targetItem.categoryId;
+
+    applyLiveCardUpdates(
+      targetZone,
+      reordered.map((entry, idx) => ({
+        id: entry.id,
+        sortOrder: (idx + 1) * 10,
+        ...(shouldUpdateCategory && entry.id === sourceItem.id
+          ? { categoryId: targetItem.categoryId }
+          : {}),
+      }))
+    );
+  };
+
+  const handleLiveHoverRegularGroup = (
+    event: DragEvent<HTMLDivElement>,
+    rootId: string,
+    targetCategoryId: string,
+    groupItems: NavItem[]
+  ) => {
+    if (!isCardSorting || !dragCard || dragCard.zone !== "regular") {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = "move";
+    if (dragOverGroupId !== rootId) {
+      setDragOverGroupId(rootId);
+    }
+
+    // 若拖拽卡片尚未进入该分组，悬停到空分组或分组空白处时直接实时移入末尾
+    if (groupItems.some((entry) => entry.id === dragCard.itemId)) {
+      return;
+    }
+
+    const swapKey = `group:${rootId}`;
+    const now = event.timeStamp;
+    if (
+      lastCardSwapRef.current &&
+      lastCardSwapRef.current.key === swapKey &&
+      now - lastCardSwapRef.current.at < 180
+    ) {
+      return;
+    }
+
+    const sourceItem = effectiveItems.find(
+      (entry) => entry.id === dragCard.itemId
+    );
+    if (!sourceItem) return;
+
+    captureCardLayout();
+    lastCardSwapRef.current = { key: swapKey, at: now };
+    const reordered = [...groupItems, sourceItem];
+
+    applyLiveCardUpdates(
+      "regular",
+      reordered.map((entry, idx) => ({
+        id: entry.id,
+        sortOrder: (idx + 1) * 10,
+        ...(entry.id === sourceItem.id &&
+        sourceItem.categoryId !== targetCategoryId
+          ? { categoryId: targetCategoryId }
+          : {}),
+      }))
+    );
+  };
+
+  const handleZoneContainerDragOver = (
+    event: DragEvent<HTMLDivElement>,
+    zone: CardDragZone
+  ) => {
+    if (!isCardSorting || !dragCard || dragCard.zone !== zone) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = "move";
+  };
+
+  const handleDropCardOrGroup = (event: DragEvent<HTMLDivElement>) => {
+    if (!isCardSorting || !dragCard) return;
+    event.preventDefault();
+    event.stopPropagation();
+    commitCardDrag();
+  };
+
+  const getCardDragProps = (
+    item: NavItem,
+    zone: CardDragZone,
+    targetList: NavItem[],
+    groupRootId?: string
+  ) => ({
+    sortMode: isCardSorting,
+    isDragging: dragCard?.itemId === item.id && dragCard?.zone === zone,
+    dragRef: registerCardElement(`${zone}:${item.id}`),
+    onDragStart: (event: DragEvent<HTMLDivElement>) => {
+      if (!isCardSorting) return;
+      event.stopPropagation();
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", item.id);
+      dragCancelledRef.current = false;
+      pendingCardUpdatesRef.current = null;
+      pendingPinnedOrderRef.current = null;
+      lastCardSwapRef.current = null;
+      if (zone === "hidden") {
+        setPreviewHiddenItems(hiddenItems);
+      } else if (zone === "pinned") {
+        setPreviewPinnedOrder(pinnedItems.map((entry) => entry.id));
+      } else {
+        setPreviewItems(items);
+        if (groupRootId) setDragOverGroupId(groupRootId);
+      }
+      setDragCard({ itemId: item.id, zone });
+    },
+    onDragOver: (event: DragEvent<HTMLDivElement>) =>
+      handleLiveHoverCard(event, zone, item, targetList, groupRootId),
+    onDrop: handleDropCardOrGroup,
+    onDragEnd: commitCardDrag,
+  });
 
   const renderViewModeToggle = (sectionKey: string, currentMode: ViewMode) => {
     const options = [
@@ -306,34 +663,63 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
       { mode: "icon" as const, label: t.actions.viewIcon, Icon: LayoutGrid },
     ];
     return (
-      <div
-        role="group"
-        aria-label={t.actions.viewMode}
-        className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-surface p-0.5"
-      >
-        {options.map(({ mode, label, Icon }) => {
-          const active = currentMode === mode;
-          return (
-            <Tooltip key={mode}>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={() => void setSectionViewMode(sectionKey, mode)}
-                  aria-label={label}
-                  aria-pressed={active}
-                  className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition ${
-                    active
-                      ? "bg-accent-soft text-accent-text"
-                      : "text-slate-400 hover:bg-surface-muted hover:text-foreground dark:text-slate-500"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="top">{label}</TooltipContent>
-            </Tooltip>
-          );
-        })}
+      <div className="inline-flex shrink-0 items-center gap-1.5">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              onClick={handleToggleCardSortMode}
+              aria-label={
+                cardSortMode ? t.actions.doneSorting : t.actions.sortCards
+              }
+              aria-pressed={cardSortMode}
+              className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg transition ${
+                cardSortMode
+                  ? "bg-accent text-white hover:bg-accent-hover"
+                  : "bg-surface text-slate-400 hover:bg-surface-muted hover:text-foreground dark:text-slate-500"
+              }`}
+            >
+              {cardSortMode ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <ArrowUpDown className="h-3.5 w-3.5" />
+              )}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="top">
+            {cardSortMode ? t.actions.doneSorting : t.actions.sortCards}
+          </TooltipContent>
+        </Tooltip>
+
+        <div
+          role="group"
+          aria-label={t.actions.viewMode}
+          className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-surface p-0.5"
+        >
+          {options.map(({ mode, label, Icon }) => {
+            const active = currentMode === mode;
+            return (
+              <Tooltip key={mode}>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => void setSectionViewMode(sectionKey, mode)}
+                    aria-label={label}
+                    aria-pressed={active}
+                    className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition ${
+                      active
+                        ? "bg-accent-soft text-accent-text"
+                        : "text-slate-400 hover:bg-surface-muted hover:text-foreground dark:text-slate-500"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="top">{label}</TooltipContent>
+              </Tooltip>
+            );
+          })}
+        </div>
       </div>
     );
   };
@@ -345,65 +731,60 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
         : "bg-surface font-medium text-slate-600 hover:bg-surface-muted hover:text-foreground dark:text-slate-300"
     }`;
 
-  const renderSubcategoryPills = (
+  const sortRootGroupItems = (
+    groupItems: NavItem[],
+    children: NavCategory[]
+  ): NavItem[] => {
+    const childOrderMap = new Map(children.map((child, idx) => [child.id, idx]));
+    return [...groupItems].sort((a, b) => {
+      const rankA = childOrderMap.get(a.categoryId) ?? -1;
+      const rankB = childOrderMap.get(b.categoryId) ?? -1;
+      if (rankA !== rankB) return rankA - rankB;
+      return a.sortOrder - b.sortOrder;
+    });
+  };
+
+  const renderSubcategoryModeButtons = (
     rootId: string,
-    children: typeof selectedCategoryChildren,
-    activeSubId: string
+    activeMode: SubcategoryDisplayMode
   ) => (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div
+      role="group"
+      className="flex flex-wrap items-center gap-1.5"
+    >
       <button
         type="button"
         onClick={() =>
-          setGroupSubFilters((prev) => ({
+          setGroupDisplayModes((prev) => ({
             ...prev,
             [rootId]: "all",
           }))
         }
-        className={subPillClass(activeSubId === "all")}
+        aria-pressed={activeMode === "all"}
+        className={subPillClass(activeMode === "all")}
       >
         {t.filters.all}
       </button>
-      {children.map((child) => {
-        const childDesc = localize(child.description);
-        const pillButton = (
-          <button
-            key={child.id}
-            type="button"
-            onClick={() =>
-              setGroupSubFilters((prev) => ({
-                ...prev,
-                [rootId]: child.id,
-              }))
-            }
-            className={subPillClass(activeSubId === child.id)}
-          >
-            {localize(child.name)}
-          </button>
-        );
-
-        if (!childDesc) {
-          return pillButton;
+      <button
+        type="button"
+        onClick={() =>
+          setGroupDisplayModes((prev) => ({
+            ...prev,
+            [rootId]: "grouped",
+          }))
         }
-
-        return (
-          <Tooltip key={child.id}>
-            <TooltipTrigger asChild>{pillButton}</TooltipTrigger>
-            <TooltipContent
-              side="top"
-              className="max-w-[260px] whitespace-normal break-words"
-            >
-              {childDesc}
-            </TooltipContent>
-          </Tooltip>
-        );
-      })}
+        aria-pressed={activeMode === "grouped"}
+        className={subPillClass(activeMode === "grouped")}
+      >
+        {t.filters.groupedDisplay}
+      </button>
     </div>
   );
 
   const renderRootCategoryHeader = (
     category: NavCategory,
     children: NavCategory[],
-    activeSubId: string,
+    activeDisplayMode: SubcategoryDisplayMode,
     currentMode: ViewMode
   ) => {
     const categoryDesc = localize(category.description);
@@ -439,7 +820,7 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
         <div className="space-y-2.5">
           {titleBlock}
           <div className="flex items-start justify-between gap-3 sm:items-center">
-            {renderSubcategoryPills(category.id, children, activeSubId)}
+            {renderSubcategoryModeButtons(category.id, activeDisplayMode)}
             {renderViewModeToggle(category.id, currentMode)}
           </div>
         </div>
@@ -454,25 +835,178 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     );
   };
 
+  const renderRootCategorySectionContent = (
+    root: NavCategory,
+    children: NavCategory[],
+    groupItems: NavItem[],
+    activeDisplayMode: SubcategoryDisplayMode,
+    sectionViewMode: ViewMode
+  ) => {
+    if (children.length > 0 && activeDisplayMode === "grouped") {
+      const directItems = groupItems.filter(
+        (item) => item.categoryId === root.id
+      );
+      return (
+        <div
+          key={`${root.id}-grouped-${sectionViewMode}`}
+          className="space-y-5 animate-ui-view-in"
+        >
+          {directItems.length > 0 && (
+            <div className={getBookmarkGridClass(sectionViewMode)}>
+              {directItems.map((item) => (
+                <BookmarkCard
+                  key={item.id}
+                  item={item}
+                  openInNewTab={preferences.openInNewTab}
+                  viewMode={sectionViewMode}
+                  {...getCardDragProps(item, "regular", directItems, root.id)}
+                  onTogglePin={togglePin}
+                  onEdit={handleEditItem}
+                  onHide={hideItem}
+                />
+              ))}
+            </div>
+          )}
+
+          {children.map((child) => {
+            const childItems = groupItems.filter(
+              (item) => item.categoryId === child.id
+            );
+            const childDesc = localize(child.description);
+            const childHeading = (
+              <div className="inline-flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                />
+                <h3 className="text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300 sm:text-sm">
+                  {localize(child.name)}
+                </h3>
+                <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                  {childItems.length}
+                </span>
+              </div>
+            );
+            const isChildDragOver =
+              isCardSorting &&
+              dragCard?.zone === "regular" &&
+              dragOverGroupId === child.id;
+
+            return (
+              <div
+                key={child.id}
+                onDragOver={(e) =>
+                  handleLiveHoverRegularGroup(
+                    e,
+                    child.id,
+                    child.id,
+                    childItems
+                  )
+                }
+                onDragLeave={(e) => {
+                  if (
+                    !e.currentTarget.contains(e.relatedTarget as Node) &&
+                    dragOverGroupId === child.id
+                  ) {
+                    setDragOverGroupId(null);
+                  }
+                }}
+                onDrop={handleDropCardOrGroup}
+                className={`-mx-2 space-y-2.5 rounded-xl px-2 py-1.5 transition-colors duration-200 ${
+                  isChildDragOver ? "bg-accent-soft/45" : "bg-transparent"
+                }`}
+              >
+                {childDesc ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>{childHeading}</TooltipTrigger>
+                    <TooltipContent
+                      side="top"
+                      align="start"
+                      className="max-w-[260px] whitespace-normal break-words"
+                    >
+                      {childDesc}
+                    </TooltipContent>
+                  </Tooltip>
+                ) : (
+                  childHeading
+                )}
+
+                {childItems.length > 0 ? (
+                  <div className={getBookmarkGridClass(sectionViewMode)}>
+                    {childItems.map((item) => (
+                      <BookmarkCard
+                        key={item.id}
+                        item={item}
+                        openInNewTab={preferences.openInNewTab}
+                        viewMode={sectionViewMode}
+                        {...getCardDragProps(
+                          item,
+                          "regular",
+                          childItems,
+                          child.id
+                        )}
+                        onTogglePin={togglePin}
+                        onEdit={handleEditItem}
+                        onHide={hideItem}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-surface/70 px-4 py-3 text-center text-xs text-slate-400 dark:text-slate-500">
+                    {isCardSorting
+                      ? t.actions.dropHereToMove
+                      : t.filters.subcategoryEmpty}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    const sortedItems = sortRootGroupItems(groupItems, children);
+    if (sortedItems.length === 0) {
+      return isCardSorting ? (
+        <div className="rounded-xl bg-surface/70 px-4 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+          {t.actions.dropHereToMove}
+        </div>
+      ) : (
+        emptyState
+      );
+    }
+
+    return (
+      <div
+        key={`${root.id}-${activeDisplayMode}-${sectionViewMode}`}
+        className={`${getBookmarkGridClass(sectionViewMode)} animate-ui-view-in`}
+      >
+        {sortedItems.map((item) => (
+          <BookmarkCard
+            key={item.id}
+            item={item}
+            openInNewTab={preferences.openInNewTab}
+            viewMode={sectionViewMode}
+            {...getCardDragProps(item, "regular", sortedItems, root.id)}
+            onTogglePin={togglePin}
+            onEdit={handleEditItem}
+            onHide={hideItem}
+          />
+        ))}
+      </div>
+    );
+  };
+
   const isRootCategoryView =
     !isActivelyLocalSearching &&
     Boolean(
       selectedCategory && !selectedParent && selectedCategoryChildren.length > 0
     );
 
-  const activeRootSubId = (() => {
-    if (!isRootCategoryView || !selectedCategory) return "all";
-    const raw = groupSubFilters[selectedCategory.id] ?? "all";
-    return raw !== "all" &&
-      selectedCategoryChildren.some((c) => c.id === raw)
-      ? raw
+  const activeRootDisplayMode: SubcategoryDisplayMode =
+    isRootCategoryView && selectedCategory
+      ? groupDisplayModes[selectedCategory.id] ?? "all"
       : "all";
-  })();
-
-  const displayedCategoryItems =
-    isRootCategoryView && activeRootSubId !== "all"
-      ? filteredItems.filter((item) => item.categoryId === activeRootSubId)
-      : filteredItems;
 
   const emptyState = (
     <div className="flex flex-col items-center justify-center rounded-2xl bg-surface px-6 py-14 text-center">
@@ -535,6 +1069,7 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         onOpenManageCategories={() => setIsManageCategoriesOpen(true)}
+        onReorderCategories={reorderCategories}
       />
 
       {/* 右侧主内容区 */}
@@ -618,6 +1153,23 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
 
           {/* 书签展示区（切换分类/筛选/模式时触发柔和进场动画） */}
           <section key={viewKey} className="flex-1 pb-12 animate-ui-view-in">
+            {isCardSorting && (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-accent-soft px-3.5 py-2.5 text-xs font-medium text-accent-text animate-ui-fade-in">
+                <span className="flex items-center gap-2">
+                  <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t.actions.cardSortHint}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleToggleCardSortMode}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-accent-hover"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  <span>{t.actions.doneSorting}</span>
+                </button>
+              </div>
+            )}
+
             {selectedFilter === "hidden" ? (
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-3 sm:items-center">
@@ -638,6 +1190,8 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                 {filteredHiddenItems.length > 0 ? (
                   <div
                     key={`hidden-${hiddenViewMode}`}
+                    onDragOver={(e) => handleZoneContainerDragOver(e, "hidden")}
+                    onDrop={handleDropCardOrGroup}
                     className={`${getBookmarkGridClass(hiddenViewMode)} animate-ui-view-in`}
                   >
                     {filteredHiddenItems.map((item) => (
@@ -647,6 +1201,7 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                         openInNewTab={preferences.openInNewTab}
                         viewMode={hiddenViewMode}
                         mode="hidden"
+                        {...getCardDragProps(item, "hidden", filteredHiddenItems)}
                         onRestore={restoreItem}
                         onPermanentDelete={(id) => {
                           const target =
@@ -673,7 +1228,7 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
               </div>
             ) : showGroupedByCategory ? (
               <div className="space-y-9">
-                {/* 置顶常用区 */}
+                {/* 置顶常用区（仅限置顶区内部排序） */}
                 {pinnedItems.length > 0 && (
                   <div className="space-y-3.5">
                     <div className="flex items-center justify-between gap-3">
@@ -687,6 +1242,10 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                     </div>
                     <div
                       key={`pinned-${pinnedViewMode}`}
+                      onDragOver={(e) =>
+                        handleZoneContainerDragOver(e, "pinned")
+                      }
+                      onDrop={handleDropCardOrGroup}
                       className={`${getBookmarkGridClass(pinnedViewMode)} animate-ui-view-in`}
                     >
                       {pinnedItems.map((item) => (
@@ -695,6 +1254,7 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                           item={item}
                           openInNewTab={preferences.openInNewTab}
                           viewMode={pinnedViewMode}
+                          {...getCardDragProps(item, "pinned", pinnedItems)}
                           onTogglePin={togglePin}
                           onEdit={handleEditItem}
                           onHide={hideItem}
@@ -704,7 +1264,12 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                   </div>
                 )}
 
-                {/* 按一级分类分组展示 + Go Nav 风格二级子分类色块标签 */}
+                {/* 按一级分类分组展示（支持「全部 / 分类展示」两种模式及实时拖拽排序） */}
+                <div
+                  onDragOver={(e) => handleZoneContainerDragOver(e, "regular")}
+                  onDrop={handleDropCardOrGroup}
+                  className="space-y-9"
+                >
                 {categoryTree.roots.map((root) => {
                   const children =
                     categoryTree.childrenByParent.get(root.id) ?? [];
@@ -712,53 +1277,74 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                     root.id,
                     ...children.map((c) => c.id),
                   ]);
-                  const allGroupItems = items.filter((item) =>
+                  const allGroupItems = effectiveItems.filter((item) =>
                     subtreeIds.has(item.categoryId)
                   );
-                  if (allGroupItems.length === 0) return null;
+                  if (allGroupItems.length === 0 && !isCardSorting) return null;
 
-                  const rawSubId = groupSubFilters[root.id] ?? "all";
-                  const activeSubId =
-                    rawSubId !== "all" &&
-                    children.some((c) => c.id === rawSubId)
-                      ? rawSubId
-                      : "all";
-                  const displayItems =
-                    activeSubId === "all"
-                      ? allGroupItems
-                      : allGroupItems.filter(
-                          (item) => item.categoryId === activeSubId
-                        );
+                  const activeDisplayMode =
+                    groupDisplayModes[root.id] ?? "all";
                   const groupMode = getSectionViewMode(root.id);
+                  const dropTargetCategoryId = children[0]?.id ?? root.id;
+                  const sortedGroupItems = sortRootGroupItems(
+                    allGroupItems,
+                    children
+                  );
+                  const isGroupDragOver =
+                    isCardSorting &&
+                    dragCard?.zone === "regular" &&
+                    dragOverGroupId === root.id;
 
                   return (
-                    <div key={root.id} className="space-y-3.5">
+                    <div
+                      key={root.id}
+                      onDragOver={(e) =>
+                        handleLiveHoverRegularGroup(
+                          e,
+                          root.id,
+                          dropTargetCategoryId,
+                          sortedGroupItems
+                        )
+                      }
+                      onDragLeave={(e) => {
+                        if (
+                          !e.currentTarget.contains(e.relatedTarget as Node) &&
+                          dragOverGroupId === root.id
+                        ) {
+                          setDragOverGroupId(null);
+                        }
+                      }}
+                      onDrop={handleDropCardOrGroup}
+                      className={`-mx-2.5 space-y-3.5 rounded-2xl px-2.5 py-2 transition-colors duration-200 ${
+                        isGroupDragOver ? "bg-accent-soft/45" : "bg-transparent"
+                      }`}
+                    >
                       {renderRootCategoryHeader(
                         root,
                         children,
-                        activeSubId,
+                        activeDisplayMode,
                         groupMode
                       )}
 
-                      <div
-                        key={`${root.id}-${activeSubId}-${groupMode}`}
-                        className={`${getBookmarkGridClass(groupMode)} animate-ui-view-in`}
-                      >
-                        {displayItems.map((item) => (
-                          <BookmarkCard
-                            key={item.id}
-                            item={item}
-                            openInNewTab={preferences.openInNewTab}
-                            viewMode={groupMode}
-                            onTogglePin={togglePin}
-                            onEdit={handleEditItem}
-                            onHide={hideItem}
-                          />
-                        ))}
-                      </div>
+                      {sortedGroupItems.length > 0 ||
+                      (children.length > 0 &&
+                        activeDisplayMode === "grouped") ? (
+                        renderRootCategorySectionContent(
+                          root,
+                          children,
+                          allGroupItems,
+                          activeDisplayMode,
+                          groupMode
+                        )
+                      ) : (
+                        <div className="rounded-xl bg-surface/70 px-4 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+                          {t.actions.dropHereToMove}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
+                </div>
               </div>
             ) : !isActivelyLocalSearching && selectedFilter === "pinned" ? (
               <div className="space-y-4">
@@ -775,6 +1361,8 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                 {filteredItems.length > 0 ? (
                   <div
                     key={`pinned-only-${pinnedViewMode}`}
+                    onDragOver={(e) => handleZoneContainerDragOver(e, "pinned")}
+                    onDrop={handleDropCardOrGroup}
                     className={`${getBookmarkGridClass(pinnedViewMode)} animate-ui-view-in`}
                   >
                     {filteredItems.map((item) => (
@@ -783,6 +1371,7 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                         item={item}
                         openInNewTab={preferences.openInNewTab}
                         viewMode={pinnedViewMode}
+                        {...getCardDragProps(item, "pinned", filteredItems)}
                         onTogglePin={togglePin}
                         onEdit={handleEditItem}
                         onHide={hideItem}
@@ -802,7 +1391,13 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                   getSectionViewMode(selectedSectionKey);
 
                 return (
-                  <div className="space-y-4">
+                  <div
+                    onDragOver={(e) =>
+                      handleZoneContainerDragOver(e, "regular")
+                    }
+                    onDrop={handleDropCardOrGroup}
+                    className="space-y-4"
+                  >
                     {/* 选中一级/二级分类时的标题、面包屑与原地子分类色块切换栏 */}
                     {selectedParent ? (
                       (() => {
@@ -877,34 +1472,49 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                       renderRootCategoryHeader(
                         selectedCategory,
                         selectedCategoryChildren,
-                        activeRootSubId,
+                        activeRootDisplayMode,
                         selectedSectionMode
                       )
                     )}
 
-                    {displayedCategoryItems.length > 0 ? (
-                      <div
-                        key={
-                          isRootCategoryView
-                            ? `${selectedCategory.id}-${activeRootSubId}-${selectedSectionMode}`
-                            : `${selectedCategory.id}-${selectedSectionMode}`
-                        }
-                        className={`${getBookmarkGridClass(selectedSectionMode)} animate-ui-view-in`}
-                      >
-                        {displayedCategoryItems.map((item) => (
-                          <BookmarkCard
-                            key={item.id}
-                            item={item}
-                            openInNewTab={preferences.openInNewTab}
-                            viewMode={selectedSectionMode}
-                            onTogglePin={togglePin}
-                            onEdit={handleEditItem}
-                            onHide={hideItem}
-                          />
-                        ))}
-                      </div>
+                    {selectedParent ? (
+                      filteredItems.length > 0 ? (
+                        <div
+                          key={`${selectedCategory.id}-${selectedSectionMode}`}
+                          onDragOver={(e) =>
+                            handleZoneContainerDragOver(e, "regular")
+                          }
+                          onDrop={handleDropCardOrGroup}
+                          className={`${getBookmarkGridClass(selectedSectionMode)} animate-ui-view-in`}
+                        >
+                          {filteredItems.map((item) => (
+                            <BookmarkCard
+                              key={item.id}
+                              item={item}
+                              openInNewTab={preferences.openInNewTab}
+                              viewMode={selectedSectionMode}
+                              {...getCardDragProps(
+                                item,
+                                "regular",
+                                filteredItems
+                              )}
+                              onTogglePin={togglePin}
+                              onEdit={handleEditItem}
+                              onHide={hideItem}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        emptyState
+                      )
                     ) : (
-                      emptyState
+                      renderRootCategorySectionContent(
+                        selectedCategory,
+                        selectedCategoryChildren,
+                        filteredItems,
+                        activeRootDisplayMode,
+                        selectedSectionMode
+                      )
                     )}
                   </div>
                 );
@@ -963,6 +1573,7 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
         itemCountsByCategory={counts.byCategory}
         onClose={() => setIsManageCategoriesOpen(false)}
         onAddCategory={addCategory}
+        onUpdateCategory={updateCategory}
         onDeleteCategory={handleDeleteCategory}
       />
 

@@ -7,11 +7,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f3f4f6;
+  --background: #f7f8fa;
   --foreground: #18181b;
   --surface: #ffffff;
-  --surface-muted: #ebedf0;
-  --surface-hover: #e2e5e9;
+  --surface-muted: #eceef2;
+  --surface-hover: #e2e5ea;
 
   /* 默认浅蓝主题色 (sky) */
   --accent: #0ea5e9;
@@ -28,11 +28,11 @@
 }
 
 .dark {
-  --background: #121316;
+  --background: #16181c;
   --foreground: #f4f4f5;
-  --surface: #1a1c21;
-  --surface-muted: #24272e;
-  --surface-hover: #2e323b;
+  --surface: #1f2229;
+  --surface-muted: #282c35;
+  --surface-hover: #323742;
 
   --accent: #0ea5e9;
   --accent-hover: #0284c7;
