@@ -243,7 +243,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       privateOnly: "仅看本地私人",
       hiddenOnly: "已隐藏",
       publicBadge: "公开",
-      privateBadge: "本地私人",
+      privateBadge: "本地",
       emptyTitle: "没有找到匹配的书签",
       emptyDesc: "试试切换分类、清空搜索词，或者点击右下角设置按钮添加一个私人书签。",
       pinnedSection: "置顶常用",

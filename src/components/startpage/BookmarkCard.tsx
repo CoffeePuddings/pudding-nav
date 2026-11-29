@@ -166,13 +166,14 @@ export function BookmarkCard({
           menuOpen ? "z-40" : "hover:z-30 focus-within:z-30"
         }`}
       >
-        <a
-          href={item.url}
-          target={openInNewTab ? "_blank" : "_self"}
-          rel={openInNewTab ? "noopener noreferrer" : undefined}
-          className="flex w-full min-w-0 flex-col items-center outline-none"
-        >
-          <div className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-surface p-1.5 shadow-xs shadow-slate-900/[0.06] transition-all duration-[320ms] ease-[var(--ease-spring-bouncy)] group-hover:-translate-y-1.5 group-hover:scale-[1.06] group-hover:shadow-md group-hover:shadow-slate-900/[0.1] group-active:translate-y-0 group-active:scale-95 group-active:duration-100 dark:shadow-black/35 dark:group-hover:shadow-black/50">
+        <div className="relative h-12 w-12">
+          <a
+            href={item.url}
+            target={openInNewTab ? "_blank" : "_self"}
+            rel={openInNewTab ? "noopener noreferrer" : undefined}
+            aria-label={title}
+            className="relative flex h-full w-full items-center justify-center rounded-xl bg-surface p-1.5 shadow-xs shadow-slate-900/[0.06] outline-none transition-all duration-[320ms] ease-[var(--ease-spring-bouncy)] group-hover:-translate-y-1.5 group-hover:scale-[1.06] group-hover:shadow-md group-hover:shadow-slate-900/[0.1] active:translate-y-0 active:scale-95 active:duration-100 group-has-[>a:active]:translate-y-0 group-has-[>a:active]:scale-95 group-has-[>a:active]:duration-100 dark:shadow-black/35 dark:group-hover:shadow-black/50"
+          >
             <SiteFavicon
               size="md"
               url={item.url}
@@ -183,39 +184,35 @@ export function BookmarkCard({
             {isPrivate && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-1 -left-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent-soft text-accent-text shadow-xs"
+                className="pointer-events-none absolute -top-1 -left-1 flex h-4 w-4 scale-75 items-center justify-center rounded-full bg-accent-soft text-accent-text opacity-0 shadow-xs transition-all duration-200 ease-[var(--ease-spring-bouncy)] group-hover:scale-100 group-hover:opacity-100 group-focus-within:scale-100 group-focus-within:opacity-100"
               >
                 <Lock className="h-2.5 w-2.5" />
               </span>
             )}
-          </div>
-          <h3 className="mt-2 w-full truncate text-xs font-medium text-foreground transition group-hover:text-accent-text">
-            {title}
-          </h3>
-        </a>
+          </a>
 
-        <button
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-hidden={menuOpen}
-          tabIndex={menuOpen ? -1 : 0}
-          aria-expanded={menuOpen}
-          aria-haspopup="menu"
-          aria-label={t.actions.moreActions}
-          className={`absolute -top-1.5 right-0 z-20 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-surface text-xs font-medium shadow-md shadow-slate-900/10 transition-all duration-[280ms] ease-[var(--ease-spring-bouncy)] active:scale-95 sm:h-8 sm:w-8 dark:border-white/12 dark:shadow-black/45 ${
-            menuOpen
-              ? "pointer-events-none scale-75 opacity-0"
-              : "pointer-events-auto sm:pointer-events-none sm:group-hover:pointer-events-auto sm:group-focus-within:pointer-events-auto text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300 sm:-translate-y-2 sm:scale-75 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:scale-100 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:scale-100 sm:group-focus-within:opacity-100"
-          }`}
-        >
-          <MoreHorizontal className={ACTION_ICON_CLASS} />
-        </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-hidden={menuOpen}
+            tabIndex={menuOpen ? -1 : 0}
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
+            aria-label={t.actions.moreActions}
+            className={`absolute -top-2.5 -right-2.5 z-20 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-surface text-xs font-medium shadow-md shadow-slate-900/10 transition-all duration-[280ms] ease-[var(--ease-spring-bouncy)] active:scale-95 sm:h-8 sm:w-8 dark:border-white/12 dark:shadow-black/45 ${
+              menuOpen
+                ? "pointer-events-none scale-75 opacity-0"
+                : "pointer-events-auto sm:pointer-events-none sm:group-hover:pointer-events-auto sm:group-focus-within:pointer-events-auto text-slate-500 hover:bg-surface-muted hover:text-foreground dark:text-slate-300 sm:-translate-y-2 sm:scale-75 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:scale-100 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:scale-100 sm:group-focus-within:opacity-100"
+            }`}
+          >
+            <MoreHorizontal className={ACTION_ICON_CLASS} />
+          </button>
 
-        <div
-          role="menu"
-          aria-hidden={!menuOpen}
-          className="pointer-events-none absolute -top-1.5 right-0 z-20 flex flex-col items-end gap-1.5"
-        >
+          <div
+            role="menu"
+            aria-hidden={!menuOpen}
+            className="pointer-events-none absolute -top-2.5 -right-2.5 z-20 flex flex-col items-end gap-1.5"
+          >
             {mode === "hidden" ? (
               <>
                 <button
@@ -327,7 +324,17 @@ export function BookmarkCard({
                 </button>
               </>
             )}
+          </div>
         </div>
+
+        <a
+          href={item.url}
+          target={openInNewTab ? "_blank" : "_self"}
+          rel={openInNewTab ? "noopener noreferrer" : undefined}
+          className="mt-2 w-full truncate text-xs font-medium text-foreground outline-none transition group-hover:text-accent-text"
+        >
+          {title}
+        </a>
       </div>
     );
 
@@ -344,7 +351,7 @@ export function BookmarkCard({
   }
 
   const cardContent = (
-    <div className="group relative flex items-center rounded-xl bg-surface px-3 py-2.5 transition-all duration-[320ms] ease-[var(--ease-spring-bouncy)] hover:z-30 hover:-translate-y-1.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-slate-900/[0.08] focus-within:z-30 active:translate-y-0 active:scale-[0.98] active:duration-100 dark:hover:shadow-black/40">
+    <div className="group relative flex items-center rounded-xl bg-surface px-3 py-2.5 transition-all duration-[320ms] ease-[var(--ease-spring-bouncy)] hover:z-30 hover:-translate-y-1.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-slate-900/[0.08] focus-within:z-30 has-[>a:active]:translate-y-0 has-[>a:active]:scale-[0.98] has-[>a:active]:duration-100 dark:hover:shadow-black/40">
       {/* 卡片主体链接 */}
       <a
         href={item.url}
@@ -360,14 +367,18 @@ export function BookmarkCard({
         />
 
         <div className="min-w-0 flex-1 pr-22 sm:pr-0">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center">
             <h3 className="truncate text-sm font-semibold text-foreground transition group-hover:text-accent-text">
               {title}
             </h3>
             {isPrivate && (
-              <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent-text">
-                <Lock className="h-2.5 w-2.5" />
-                {t.filters.privateBadge}
+              <span className="grid shrink-0 grid-cols-[0fr] opacity-0 transition-[grid-template-columns,opacity,margin] duration-200 ease-[var(--ease-out-expo)] group-hover:ml-1.5 group-hover:grid-cols-[1fr] group-hover:opacity-100 group-focus-within:ml-1.5 group-focus-within:grid-cols-[1fr] group-focus-within:opacity-100">
+                <span className="overflow-hidden">
+                  <span className="inline-flex items-center gap-0.5 whitespace-nowrap rounded-md bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent-text">
+                    <Lock className="h-2.5 w-2.5 shrink-0" />
+                    {t.filters.privateBadge}
+                  </span>
+                </span>
               </span>
             )}
           </div>

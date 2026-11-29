@@ -363,21 +363,40 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
       >
         {t.filters.all}
       </button>
-      {children.map((child) => (
-        <button
-          key={child.id}
-          type="button"
-          onClick={() =>
-            setGroupSubFilters((prev) => ({
-              ...prev,
-              [rootId]: child.id,
-            }))
-          }
-          className={subPillClass(activeSubId === child.id)}
-        >
-          {localize(child.name)}
-        </button>
-      ))}
+      {children.map((child) => {
+        const childDesc = localize(child.description);
+        const pillButton = (
+          <button
+            key={child.id}
+            type="button"
+            onClick={() =>
+              setGroupSubFilters((prev) => ({
+                ...prev,
+                [rootId]: child.id,
+              }))
+            }
+            className={subPillClass(activeSubId === child.id)}
+          >
+            {localize(child.name)}
+          </button>
+        );
+
+        if (!childDesc) {
+          return pillButton;
+        }
+
+        return (
+          <Tooltip key={child.id}>
+            <TooltipTrigger asChild>{pillButton}</TooltipTrigger>
+            <TooltipContent
+              side="top"
+              className="max-w-[260px] whitespace-normal break-words"
+            >
+              {childDesc}
+            </TooltipContent>
+          </Tooltip>
+        );
+      })}
     </div>
   );
 
@@ -387,23 +406,32 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     activeSubId: string,
     currentMode: ViewMode
   ) => {
-    const titleBlock = (
-      <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2.5">
-        <div className="flex items-center gap-2">
-          <CategoryIcon
-            name={category.icon}
-            className="h-4 w-4 shrink-0 text-accent-text"
-          />
-          <h2 className="text-sm font-bold tracking-wide text-foreground sm:text-base">
-            {localize(category.name)}
-          </h2>
-        </div>
-        {category.description && (
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            {localize(category.description)}
-          </span>
-        )}
+    const categoryDesc = localize(category.description);
+    const headingEl = (
+      <div className="inline-flex items-center gap-2">
+        <CategoryIcon
+          name={category.icon}
+          className="h-4 w-4 shrink-0 text-accent-text"
+        />
+        <h2 className="text-sm font-bold tracking-wide text-foreground sm:text-base">
+          {localize(category.name)}
+        </h2>
       </div>
+    );
+
+    const titleBlock = categoryDesc ? (
+      <Tooltip>
+        <TooltipTrigger asChild>{headingEl}</TooltipTrigger>
+        <TooltipContent
+          side="top"
+          align="start"
+          className="max-w-[280px] whitespace-normal break-words"
+        >
+          {categoryDesc}
+        </TooltipContent>
+      </Tooltip>
+    ) : (
+      headingEl
     );
 
     if (children.length > 0) {
@@ -777,8 +805,12 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                   <div className="space-y-4">
                     {/* 选中一级/二级分类时的标题、面包屑与原地子分类色块切换栏 */}
                     {selectedParent ? (
-                      <div className="flex items-start justify-between gap-3 sm:items-center">
-                        <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm sm:text-base">
+                      (() => {
+                        const parentDesc = localize(selectedParent.description);
+                        const currentDesc = localize(
+                          selectedCategory.description
+                        );
+                        const parentButton = (
                           <button
                             type="button"
                             onClick={() => setSelectedFilter(selectedParent.id)}
@@ -790,21 +822,57 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
                             />
                             <span>{localize(selectedParent.name)}</span>
                           </button>
-                          <ChevronRight className="h-4 w-4 text-slate-400" />
+                        );
+                        const currentHeading = (
                           <h2 className="font-bold tracking-wide text-foreground">
                             {localize(selectedCategory.name)}
                           </h2>
-                          {selectedCategory.description && (
-                            <span className="text-xs text-slate-500 dark:text-slate-400 sm:ml-1.5">
-                              {localize(selectedCategory.description)}
-                            </span>
-                          )}
-                        </div>
-                        {renderViewModeToggle(
-                          selectedParent.id,
-                          selectedSectionMode
-                        )}
-                      </div>
+                        );
+
+                        return (
+                          <div className="flex items-start justify-between gap-3 sm:items-center">
+                            <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm sm:text-base">
+                              {parentDesc ? (
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    {parentButton}
+                                  </TooltipTrigger>
+                                  <TooltipContent
+                                    side="top"
+                                    align="start"
+                                    className="max-w-[280px] whitespace-normal break-words"
+                                  >
+                                    {parentDesc}
+                                  </TooltipContent>
+                                </Tooltip>
+                              ) : (
+                                parentButton
+                              )}
+                              <ChevronRight className="h-4 w-4 text-slate-400" />
+                              {currentDesc ? (
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    {currentHeading}
+                                  </TooltipTrigger>
+                                  <TooltipContent
+                                    side="top"
+                                    align="start"
+                                    className="max-w-[260px] whitespace-normal break-words"
+                                  >
+                                    {currentDesc}
+                                  </TooltipContent>
+                                </Tooltip>
+                              ) : (
+                                currentHeading
+                              )}
+                            </div>
+                            {renderViewModeToggle(
+                              selectedParent.id,
+                              selectedSectionMode
+                            )}
+                          </div>
+                        );
+                      })()
                     ) : (
                       renderRootCategoryHeader(
                         selectedCategory,
