@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import seedJson from "@/data/nav-seed.json";
 import { AppProviders } from "@/components/providers/AppProviders";
+import { GITHUB_REPO_URL, SEO_CONFIG, SITE_URL } from "@/lib/config";
 import { ACCENT_THEMES, type AccentTheme } from "@/lib/data/schema";
 import "./globals.css";
 
@@ -11,13 +12,47 @@ const SEED_ACCENT: AccentTheme =
     : "sky";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(`${SITE_URL}/`),
   title: {
-    default: "PuddingNav — 导航与浏览器起始页",
-    template: "%s | PuddingNav",
+    default: SEO_CONFIG.defaultTitle,
+    template: SEO_CONFIG.titleTemplate,
   },
-  description:
-    "PuddingNav 是一个兼具公开导航与个人浏览器起始页功能的轻量静态导航站，支持多语言、深色模式、响应式布局与未来数据库无痛迁移。",
-  keywords: ["PuddingNav", "导航页", "浏览器起始页", "Start Page", "Next.js"],
+  description: SEO_CONFIG.description,
+  keywords: [...SEO_CONFIG.keywords],
+  applicationName: SEO_CONFIG.siteName,
+  authors: [{ name: SEO_CONFIG.authorName, url: GITHUB_REPO_URL }],
+  creator: SEO_CONFIG.authorName,
+  publisher: SEO_CONFIG.authorName,
+  category: "productivity",
+  referrer: "origin-when-cross-origin",
+  alternates: {
+    canonical: "./",
+  },
+  openGraph: {
+    type: "website",
+    locale: "zh_CN",
+    alternateLocale: ["en_US", "ja_JP"],
+    url: "./",
+    siteName: SEO_CONFIG.siteName,
+    title: SEO_CONFIG.defaultTitle,
+    description: SEO_CONFIG.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SEO_CONFIG.defaultTitle,
+    description: SEO_CONFIG.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export const viewport: Viewport = {

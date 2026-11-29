@@ -196,12 +196,16 @@ export function useNavStore(initialSeed: NavDataset) {
 
   const setViewMode = useCallback(
     async (viewMode: ViewMode) => {
+      const current = dataset.preferences?.sectionViewModes ?? {};
       await updatePreferences({
         viewMode,
-        sectionViewModes: { pinned: viewMode },
+        sectionViewModes: {
+          ...current,
+          pinned: viewMode,
+        },
       });
     },
-    [updatePreferences]
+    [dataset.preferences?.sectionViewModes, updatePreferences]
   );
 
   const setSectionViewMode = useCallback(

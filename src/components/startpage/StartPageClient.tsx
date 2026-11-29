@@ -1113,6 +1113,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
             <div className="flex min-h-[56px] flex-col items-center justify-center sm:min-h-[64px]">
               {clockDisplay ? (
                 <>
+                  <h1 className="sr-only">
+                    {t.app.name} — {t.app.tagline}
+                  </h1>
                   <div className="font-mono text-3xl font-semibold tracking-tight text-foreground tabular-nums sm:text-4xl">
                     {clockDisplay.time}
                   </div>
