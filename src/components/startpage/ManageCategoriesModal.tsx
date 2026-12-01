@@ -67,6 +67,9 @@ interface ManageCategoriesModalProps {
 const INPUT_CLASS =
   "w-full rounded-xl bg-surface-muted px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-accent/35 dark:placeholder:text-slate-500";
 
+/**
+ * 解析表单中可选的整数排序值，留空返回 `undefined` 交由仓储层自动递增分配。
+ */
 function parseOptionalSortOrder(raw: string): {
   valid: boolean;
   value?: number;
@@ -79,6 +82,9 @@ function parseOptionalSortOrder(raw: string): {
   return { valid: true, value: parsed };
 }
 
+/**
+ * 分类管理弹窗组件：支持新建自定义一级/二级分类、编辑全部分类多语言/排序/图标，以及删除自定义分类。
+ */
 export function ManageCategoriesModal({
   open,
   categories,
@@ -155,6 +161,9 @@ export function ManageCategoriesModal({
     return ordered;
   }, [categories, categoryTree]);
 
+  /**
+   * 统计分类下的可见书签数（若为一级分类，则汇总自身及其全部二级子分类下的数量）。
+   */
   const getCategoryBookmarkCount = (cat: NavCategory): number => {
     const direct = itemCountsByCategory[cat.id] ?? 0;
     if (cat.parentId) return direct;
@@ -168,6 +177,9 @@ export function ManageCategoriesModal({
     );
   };
 
+  /**
+   * 将分类表单恢复为空白“新建分类”模式。
+   */
   const resetFormToCreate = () => {
     setEditingCategory(null);
     setParentId("__root__");
@@ -178,6 +190,9 @@ export function ManageCategoriesModal({
     setError(null);
   };
 
+  /**
+   * 点击列表中的编辑按钮时回填对应分类的名称、简介、排序、层级与图标到表单中。
+   */
   const handleStartEdit = (cat: NavCategory) => {
     setEditingCategory(cat);
     setParentId(cat.parentId ?? "__root__");
@@ -193,6 +208,9 @@ export function ManageCategoriesModal({
     setStatusMessage(null);
   };
 
+  /**
+   * 校验多语言分类名与排序值，按当前模式创建新分类或保存对已有分类的修改。
+   */
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
@@ -255,6 +273,9 @@ export function ManageCategoriesModal({
     }
   };
 
+  /**
+   * 二次确认删除自定义分类，若当前正在编辑该分类则先退出编辑态。
+   */
   const handleConfirmDelete = async () => {
     if (!pendingDeleteCategory) return;
     if (editingCategory?.id === pendingDeleteCategory.id) {

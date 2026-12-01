@@ -4,18 +4,30 @@ import type { ComponentProps } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 
+/**
+ * 侧边抽屉根容器（封装 Radix Dialog.Root，用于移动端导航菜单）。
+ */
 function Sheet(props: ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="sheet" {...props} />;
 }
 
+/**
+ * 侧边抽屉关闭触发器。
+ */
 function SheetClose(props: ComponentProps<typeof DialogPrimitive.Close>) {
   return <DialogPrimitive.Close data-slot="sheet-close" {...props} />;
 }
 
+/**
+ * 侧边抽屉 Portal 传送容器。
+ */
 function SheetPortal(props: ComponentProps<typeof DialogPrimitive.Portal>) {
   return <DialogPrimitive.Portal data-slot="sheet-portal" {...props} />;
 }
 
+/**
+ * 侧边抽屉半透明遮罩层。
+ */
 function SheetOverlay({
   className,
   ...props
@@ -32,6 +44,9 @@ function SheetOverlay({
   );
 }
 
+/**
+ * 左侧滑入式抽屉主体容器（自动包含遮罩层与 Portal）。
+ */
 function SheetContent({
   className,
   children,
@@ -54,6 +69,9 @@ function SheetContent({
   );
 }
 
+/**
+ * 侧边抽屉头部布局容器。
+ */
 function SheetHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
@@ -64,6 +82,9 @@ function SheetHeader({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
+/**
+ * 侧边抽屉无障碍标题组件。
+ */
 function SheetTitle({
   className,
   ...props
@@ -77,6 +98,9 @@ function SheetTitle({
   );
 }
 
+/**
+ * 侧边抽屉说明文本组件。
+ */
 function SheetDescription({
   className,
   ...props

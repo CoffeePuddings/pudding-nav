@@ -10,6 +10,9 @@ export const APPLE_ICON_SIZE = {
   height: 180,
 } as const;
 
+/**
+ * 绘制用于 Apple Icon 与 Open Graph / Twitter 封面图的 PuddingNav 矢量图标。
+ */
 function PuddingMarkSvg({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none">
@@ -29,6 +32,9 @@ function PuddingMarkSvg({ size }: { size: number }) {
   );
 }
 
+/**
+ * 生成 180×180 的 iOS Apple Touch Icon PNG 响应。
+ */
 export function createAppleIconResponse() {
   return new ImageResponse(
     (
@@ -49,6 +55,9 @@ export function createAppleIconResponse() {
   );
 }
 
+/**
+ * 生成 1200×630 的社交分享（Open Graph / Twitter Card）封面图响应。
+ */
 export function createSocialImageResponse() {
   return new ImageResponse(
     (

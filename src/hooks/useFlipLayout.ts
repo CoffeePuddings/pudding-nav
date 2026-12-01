@@ -21,6 +21,9 @@ export function useFlipLayout(
   const prevRectsRef = useRef<Map<string, DOMRect>>(new Map());
   const pendingRef = useRef(false);
 
+  /**
+   * 为指定 `key` 生成 ref 回调，将已挂载 DOM 节点注册到元素映射表中。
+   */
   const registerElement = useCallback(
     (key: string) => (node: HTMLElement | null) => {
       if (node) {
@@ -32,6 +35,9 @@ export function useFlipLayout(
     []
   );
 
+  /**
+   * 在触发列表重排前快照记录所有已注册元素的屏幕矩形坐标，供下次布局后执行 FLIP 位移动画。
+   */
   const capture = useCallback(() => {
     const rects = new Map<string, DOMRect>();
     elementsRef.current.forEach((node, key) => {

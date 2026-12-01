@@ -52,6 +52,9 @@ export interface NavRepository {
   getExportDataset(): Promise<NavDataset>;
 }
 
+/**
+ * 将 `seed.preferences` 与代码兜底 `DEFAULT_PREFERENCES` 深度合并，确保新旧字段均安全初始化。
+ */
 function resolveBasePreferences(
   seedPreferences?: UserPreferences
 ): UserPreferences {
@@ -80,6 +83,9 @@ function resolveBasePreferences(
   };
 }
 
+/**
+ * 构造一份空白的本地覆盖层对象（仅在未写入 localStorage 或需重建默认覆盖层时使用）。
+ */
 function createEmptyOverlay(seedPreferences?: UserPreferences): LocalOverlay {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -93,6 +99,9 @@ function createEmptyOverlay(seedPreferences?: UserPreferences): LocalOverlay {
   };
 }
 
+/**
+ * 为新建本地分类或私人书签生成带前缀的短唯一 ID。
+ */
 function generateId(prefix: string): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return `${prefix}_${crypto.randomUUID().slice(0, 8)}`;
@@ -100,6 +109,9 @@ function generateId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
 }
 
+/**
+ * 根据分类多语言名称生成不与已有分类冲突的 URL 友好型 `slug`。
+ */
 function createCategorySlug(
   name: LocalizedText,
   id: string,
@@ -120,6 +132,9 @@ function createCategorySlug(
   return `${baseSlug}-${id.slice(-4)}`;
 }
 
+/**
+ * 在导入 JSON 时判断内置公开分类是否被用户修改过，以便仅记录产生差异的本地覆盖项。
+ */
 function isPublicCategoryModified(
   imported: NavCategory,
   seed: NavCategory
@@ -134,6 +149,9 @@ function isPublicCategoryModified(
   );
 }
 
+/**
+ * 在导入 JSON 时判断内置公开书签是否被修改过（如标题、分类、链接或排序变化）。
+ */
 function isPublicItemModified(imported: NavItem, seed: NavItem): boolean {
   return (
     imported.categoryId !== seed.categoryId ||
@@ -156,10 +174,16 @@ function isPublicItemModified(imported: NavItem, seed: NavItem): boolean {
 export class StaticHybridNavRepository implements NavRepository {
   private readonly seed: NavDataset;
 
+  /**
+   * 注入构建期传入的公开静态种子数据集初始化仓储实例。
+   */
   constructor(seed: NavDataset) {
     this.seed = seed;
   }
 
+  /**
+   * 从浏览器 `localStorage` 读取并校验本地覆盖层数据；异常或首次访问时回退为默认覆盖层。
+   */
   private readOverlay(): LocalOverlay {
     if (typeof window === "undefined") {
       return createEmptyOverlay(this.seed.preferences);
@@ -176,6 +200,9 @@ export class StaticHybridNavRepository implements NavRepository {
     }
   }
 
+  /**
+   * 更新版本号与修改时间并将本地覆盖层序列化写入 `localStorage`。
+   */
   private writeOverlay(overlay: LocalOverlay): void {
     if (typeof window === "undefined") return;
     const next: LocalOverlay = {
@@ -186,6 +213,9 @@ export class StaticHybridNavRepository implements NavRepository {
     window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next));
   }
 
+  /**
+   * 合并公开分类、公开分类本地覆写与用户新增自定义分类，并按 `sortOrder` 升序排列。
+   */
   private buildMergedCategories(overlay: LocalOverlay): NavCategory[] {
     const categoryMap = new Map<string, NavCategory>();
     for (const cat of this.seed.categories) {
@@ -199,6 +229,9 @@ export class StaticHybridNavRepository implements NavRepository {
     );
   }
 
+  /**
+   * 合并当前可见书签列表（过滤已隐藏与已彻底删除项，叠加编辑覆写与置顶状态）并按 `sortOrder` 排序。
+   */
   private buildVisibleItems(overlay: LocalOverlay): NavItem[] {
     const hiddenPublicSet = new Set(overlay.preferences.hiddenPublicItemIds);
     const deletedPublicSet = new Set(overlay.preferences.deletedPublicItemIds);
@@ -231,6 +264,9 @@ export class StaticHybridNavRepository implements NavRepository {
     );
   }
 
+  /**
+   * 获取合并后的完整导航数据集（含分类、可见书签及用户偏好）。
+   */
   async getDataset(): Promise<NavDataset> {
     const overlay = this.readOverlay();
     return {
@@ -243,6 +279,9 @@ export class StaticHybridNavRepository implements NavRepository {
     };
   }
 
+  /**
+   * 获取所有已被隐藏但未彻底删除的公开/私人书签列表（供“已隐藏”视图展示与恢复）。
+   */
   async getHiddenItems(): Promise<NavItem[]> {
     const overlay = this.readOverlay();
     const hiddenPublicSet = new Set(overlay.preferences.hiddenPublicItemIds);
@@ -266,6 +305,9 @@ export class StaticHybridNavRepository implements NavRepository {
     );
   }
 
+  /**
+   * 新增自定义分类（支持一级或二级），自动分配唯一 ID、slug 与默认排序值。
+   */
   async addCategory(input: CreateNavCategoryInput): Promise<NavCategory> {
     const overlay = this.readOverlay();
     const mergedCategories = this.buildMergedCategories(overlay);
@@ -312,6 +354,9 @@ export class StaticHybridNavRepository implements NavRepository {
     return newCategory;
   }
 
+  /**
+   * 更新指定分类（自定义分类直接修改；内置公开分类则写入本地 `categoryOverrides`）。
+   */
   async updateCategory(
     id: string,
     input: UpdateNavCategoryInput
@@ -383,6 +428,9 @@ export class StaticHybridNavRepository implements NavRepository {
     return null;
   }
 
+  /**
+   * 删除自定义分类及其子分类，并将旗下关联书签安全迁移至父级或首个可用兜底分类。
+   */
   async deleteCategory(id: string): Promise<void> {
     const overlay = this.readOverlay();
     const target = overlay.customCategories.find((cat) => cat.id === id);
@@ -436,6 +484,9 @@ export class StaticHybridNavRepository implements NavRepository {
     this.writeOverlay(overlay);
   }
 
+  /**
+   * 按传入 ID 顺序重排同级分类，将 `sortOrder` 规范更新为 `10, 20, 30...`。
+   */
   async reorderCategories(orderedIds: string[]): Promise<void> {
     if (orderedIds.length === 0) return;
     const overlay = this.readOverlay();
@@ -473,6 +524,9 @@ export class StaticHybridNavRepository implements NavRepository {
     this.writeOverlay(overlay);
   }
 
+  /**
+   * 新增本地私人书签并持久化到本地覆盖层。
+   */
   async addItem(input: CreateNavItemInput): Promise<NavItem> {
     const overlay = this.readOverlay();
     const now = new Date().toISOString();
@@ -501,6 +555,9 @@ export class StaticHybridNavRepository implements NavRepository {
     return newItem;
   }
 
+  /**
+   * 更新书签属性（私人书签直接更新；公开书签则写入 `itemOverrides` 并同步清理独立置顶覆写）。
+   */
   async updateItem(
     id: string,
     input: UpdateNavItemInput
@@ -564,6 +621,9 @@ export class StaticHybridNavRepository implements NavRepository {
     return null;
   }
 
+  /**
+   * 批量更新拖拽排序后的书签 `sortOrder` 及跨分类拖拽时的新 `categoryId`。
+   */
   async reorderItems(
     updates: Array<{ id: string; sortOrder: number; categoryId?: string }>
   ): Promise<void> {
@@ -605,6 +665,9 @@ export class StaticHybridNavRepository implements NavRepository {
     this.writeOverlay(overlay);
   }
 
+  /**
+   * 将指定书签移入当前浏览器的隐藏列表（区别于彻底删除，可随时恢复）。
+   */
   async hideItem(id: string): Promise<void> {
     const overlay = this.readOverlay();
     const isCustom = overlay.customItems.some((item) => item.id === id);
@@ -624,6 +687,9 @@ export class StaticHybridNavRepository implements NavRepository {
     this.writeOverlay(overlay);
   }
 
+  /**
+   * 将已隐藏的书签从隐藏列表中移除，恢复在主导航展示。
+   */
   async restoreItem(id: string): Promise<void> {
     const overlay = this.readOverlay();
     overlay.preferences.hiddenPublicItemIds =
@@ -635,6 +701,9 @@ export class StaticHybridNavRepository implements NavRepository {
     this.writeOverlay(overlay);
   }
 
+  /**
+   * 彻底删除书签：私人书签直接物理移除；公开书签记录到 `deletedPublicItemIds` 永久屏蔽。
+   */
   async permanentlyDeleteItem(id: string): Promise<void> {
     const overlay = this.readOverlay();
     const isCustom = overlay.customItems.some((item) => item.id === id);
@@ -662,6 +731,9 @@ export class StaticHybridNavRepository implements NavRepository {
     this.writeOverlay(overlay);
   }
 
+  /**
+   * 切换书签的置顶状态，并将结果写入 `pinnedOverrides`。
+   */
   async togglePin(id: string): Promise<void> {
     const dataset = await this.getDataset();
     const target = dataset.items.find((item) => item.id === id);
@@ -672,6 +744,9 @@ export class StaticHybridNavRepository implements NavRepository {
     this.writeOverlay(overlay);
   }
 
+  /**
+   * 局部更新用户偏好设置（搜索引擎、主题色、侧边栏折叠、视图模式、置顶排序等）。
+   */
   async updatePreferences(
     patch: Partial<UserPreferences>
   ): Promise<UserPreferences> {
@@ -684,6 +759,9 @@ export class StaticHybridNavRepository implements NavRepository {
     return overlay.preferences;
   }
 
+  /**
+   * 校验、迁移并合并导入的 JSON 数据集，将私人项与对公开项的变更分别写入本地覆盖层。
+   */
   async importDataset(
     rawJson: unknown
   ): Promise<{ importedItems: number; importedCategories: number }> {
@@ -756,11 +834,17 @@ export class StaticHybridNavRepository implements NavRepository {
     };
   }
 
+  /**
+   * 清空 `localStorage` 中的本机覆盖层，恢复为 `nav-seed.json` 公开默认状态。
+   */
   async resetLocalOverlay(): Promise<void> {
     if (typeof window === "undefined") return;
     window.localStorage.removeItem(LOCAL_STORAGE_KEY);
   }
 
+  /**
+   * 汇总可见书签、隐藏的私人书签、合并分类与偏好，组装为可导出的完整数据集。
+   */
   async getExportDataset(): Promise<NavDataset> {
     const overlay = this.readOverlay();
     const visibleItems = this.buildVisibleItems(overlay);

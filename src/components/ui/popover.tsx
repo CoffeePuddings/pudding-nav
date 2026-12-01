@@ -4,10 +4,16 @@ import type { ComponentProps } from "react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 
+/**
+ * 气泡浮层根容器（封装 Radix Popover.Root）。
+ */
 function Popover(props: ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }
 
+/**
+ * 气泡浮层触发器（封装 Radix Popover.Trigger）。
+ */
 function PopoverTrigger(
   props: ComponentProps<typeof PopoverPrimitive.Trigger>
 ) {
@@ -16,12 +22,18 @@ function PopoverTrigger(
   );
 }
 
+/**
+ * 气泡浮层定位锚点（封装 Radix Popover.Anchor）。
+ */
 function PopoverAnchor(
   props: ComponentProps<typeof PopoverPrimitive.Anchor>
 ) {
   return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />;
 }
 
+/**
+ * 渲染至 Portal 的弹出面板内容容器，附带方向感知弹簧动效。
+ */
 function PopoverContent({
   className,
   align = "center",

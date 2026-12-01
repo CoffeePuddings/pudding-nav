@@ -8,6 +8,9 @@ import { LOCALE_OPTIONS, type Locale } from "@/lib/i18n/dictionaries";
 
 export type LocalizedDraft = Record<Locale, string>;
 
+/**
+ * 生成包含 `zh-CN`、`en`、`ja` 三个空字符串键的多语言编辑草稿对象。
+ */
 export function createEmptyLocalizedDraft(): LocalizedDraft {
   return {
     "zh-CN": "",
@@ -16,6 +19,9 @@ export function createEmptyLocalizedDraft(): LocalizedDraft {
   };
 }
 
+/**
+ * 将现有 `LocalizedText` 转换为受控三语表单草稿；若原值为纯字符串，则归入当前网页语言。
+ */
 export function toLocalizedDraft(
   value: LocalizedText | undefined,
   activeLocale: Locale
@@ -36,6 +42,9 @@ export function toLocalizedDraft(
   };
 }
 
+/**
+ * 检查三语草稿中是否至少填写了一种非空语言文本。
+ */
 export function hasLocalizedDraftValue(draft: LocalizedDraft): boolean {
   return Boolean(
     draft["zh-CN"].trim() || draft.en.trim() || draft.ja.trim()
@@ -83,6 +92,9 @@ const COMPACT_SINGLE_INPUT_CLASS =
 const MULTI_ROW_INPUT_CLASS =
   "w-full rounded-lg bg-surface px-2.5 py-1.5 text-xs text-foreground outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-accent/35 dark:placeholder:text-slate-500";
 
+/**
+ * 可折叠的多语言文本输入组件：默认以单输入框编辑当前网页语言，点击「多语言」可展开填写三语文案。
+ */
 export function LocalizedTextInput({
   label,
   value,
@@ -108,6 +120,9 @@ export function LocalizedTextInput({
     (opt) => value[opt.code].trim().length > 0
   ).length;
 
+  /**
+   * 更新指定语言键的输入文本并回传最新草稿对象。
+   */
   const handleLocaleChange = (targetLocale: Locale, nextVal: string) => {
     onChange({
       ...value,
@@ -115,6 +130,9 @@ export function LocalizedTextInput({
     });
   };
 
+  /**
+   * 当外层传入 `onEnterPress` 回调时，捕获回车键提交（如弹窗内快速创建分类）。
+   */
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (onEnterPress && event.key === "Enter") {
       event.preventDefault();

@@ -4,12 +4,18 @@ import type { ComponentProps } from "react";
 import { Collapsible as CollapsiblePrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 
+/**
+ * 折叠面板根容器（封装 Radix Collapsible.Root）。
+ */
 function Collapsible(
   props: ComponentProps<typeof CollapsiblePrimitive.Root>
 ) {
   return <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />;
 }
 
+/**
+ * 折叠面板触发器按钮（封装 Radix Collapsible.Trigger）。
+ */
 function CollapsibleTrigger(
   props: ComponentProps<typeof CollapsiblePrimitive.Trigger>
 ) {
@@ -21,6 +27,9 @@ function CollapsibleTrigger(
   );
 }
 
+/**
+ * 带展开/收起高度过渡动画的折叠内容区域。
+ */
 function CollapsibleContent({
   className,
   ...props

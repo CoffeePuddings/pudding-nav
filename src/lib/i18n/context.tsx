@@ -31,6 +31,9 @@ interface I18nContextValue {
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
+/**
+ * 读取浏览器首选语言并映射到受支持的语种（默认回退为 `zh-CN`）。
+ */
 function detectBrowserLocale(): Locale {
   if (typeof window === "undefined") return "zh-CN";
   const rawLang = (
@@ -45,6 +48,9 @@ function detectBrowserLocale(): Locale {
   return "zh-CN";
 }
 
+/**
+ * 客户端读取当前语言快照：优先取 `localStorage` 中用户保存的偏好，否则自动探测浏览器语言。
+ */
 function getClientLocaleSnapshot(): Locale {
   if (typeof window === "undefined") return "zh-CN";
   try {
@@ -58,12 +64,19 @@ function getClientLocaleSnapshot(): Locale {
   return detectBrowserLocale();
 }
 
+/**
+ * 服务端预渲染（SSR）期间的默认语言快照，确保与首屏 `<html lang="zh-CN">` 一致。
+ */
 function getServerLocaleSnapshot(): Locale {
   return "zh-CN";
 }
 
+/**
+ * 订阅跨标签页 `storage` 事件与站内自定义语言切换事件，驱动 `useSyncExternalStore` 刷新。
+ */
 function subscribeLocale(callback: () => void): () => void {
   if (typeof window === "undefined") return () => {};
+  // 统一包装事件回调，避免向 window 监听器直接透传额外参数
   const handler = () => callback();
   window.addEventListener("storage", handler);
   window.addEventListener(LOCALE_EVENT, handler);
@@ -89,6 +102,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = locale;
   }, [locale]);
 
+  /**
+   * 切换界面语言并持久化到 `localStorage`，同时派发全局自定义事件同步所有消费者。
+   */
   const setLocale = useCallback((next: Locale) => {
     if (typeof window === "undefined") return;
     try {
@@ -99,6 +115,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event(LOCALE_EVENT));
   }, []);
 
+  /**
+   * 按 `SUPPORTED_LOCALES` 顺序循环切换到下一个受支持的语言。
+   */
   const toggleLocale = useCallback(() => {
     const currentIndex = SUPPORTED_LOCALES.indexOf(locale);
     const nextLocale =
@@ -106,6 +125,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setLocale(nextLocale);
   }, [locale, setLocale]);
 
+  /**
+   * 将多语言文本对象解析为当前激活语言的展示字符串。
+   */
   const localize = useCallback(
     (text: LocalizedText | undefined) => resolveLocalizedText(text, locale),
     [locale]
@@ -125,6 +147,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
+/**
+ * 获取当前多语言上下文（语言代码、切换方法、界面词典 `t` 与文本解析函数 `localize`）。
+ */
 export function useI18n(): I18nContextValue {
   const ctx = useContext(I18nContext);
   if (!ctx) {

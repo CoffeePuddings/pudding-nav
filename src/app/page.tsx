@@ -3,6 +3,9 @@ import { SEO_CONFIG, SITE_URL } from "@/lib/config";
 import { NavDatasetSchema, type LocalizedText } from "@/lib/data/schema";
 import { StartPageClient } from "@/components/startpage/StartPageClient";
 
+/**
+ * 为构建期结构化数据（JSON-LD）提取单个展示文案，优先使用简体中文，依次回退英文与日文。
+ */
 function pickText(text: LocalizedText | undefined): string {
   if (!text) return "";
   if (typeof text === "string") return text;

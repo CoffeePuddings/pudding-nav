@@ -24,6 +24,9 @@ const USER_AGENT =
 
 const KNOWN_EXTS = new Set([".png", ".svg", ".ico", ".webp", ".jpg", ".gif"]);
 
+/**
+ * 检查目标图标文件是否已存在于本地磁盘。
+ */
 async function fileExists(targetPath) {
   try {
     await access(targetPath);
@@ -173,6 +176,9 @@ function getImageDimension(buffer, ext) {
   return { width: 48, height: 48, isVector: false };
 }
 
+/**
+ * 为下载到的候选图标计算清晰度评分，优先 SVG 矢量图与 64px–256px 清晰图标。
+ */
 function scoreCandidate(buffer, ext) {
   const { width, height, isVector } = getImageDimension(buffer, ext);
   const maxSide = Math.max(width, height);
@@ -186,6 +192,9 @@ function scoreCandidate(buffer, ext) {
   return 100;
 }
 
+/**
+ * 发起带超时的图标下载请求，并校验魔数签名及尺寸评分。
+ */
 async function fetchCandidate(candidateUrl) {
   const response = await fetch(candidateUrl, {
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -220,12 +229,18 @@ async function fetchCandidate(candidateUrl) {
   };
 }
 
+/**
+ * 从 HTML `<link>` 标签字符串中提取指定属性的值。
+ */
 function extractAttr(tag, attrName) {
   const re = new RegExp(`${attrName}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i");
   const match = tag.match(re);
   return match ? (match[1] ?? match[2] ?? match[3] ?? "") : "";
 }
 
+/**
+ * 抓取目标网页头部 `<link rel="icon">` / `apple-touch-icon` 链接并按分辨率优先级排序返回。
+ */
 async function discoverHtmlIcons(targetUrl) {
   try {
     const response = await fetch(targetUrl, {
@@ -277,6 +292,9 @@ async function discoverHtmlIcons(targetUrl) {
   }
 }
 
+/**
+ * 当同一书签更新了不同扩展名的图标时，清理旧扩展名遗留文件。
+ */
 async function cleanupOldIcons(itemId, keepFileName) {
   const entries = await readdir(FAVICONS_DIR);
   for (const name of entries) {
@@ -291,6 +309,9 @@ async function cleanupOldIcons(itemId, keepFileName) {
   }
 }
 
+/**
+ * 删除 `public/favicons/` 目录中已不再被 `nav-seed.json` 引用的孤儿图标文件。
+ */
 async function cleanupOrphanIcons(activeIconPaths) {
   const entries = await readdir(FAVICONS_DIR);
   let removed = 0;
@@ -306,6 +327,9 @@ async function cleanupOrphanIcons(activeIconPaths) {
   return removed;
 }
 
+/**
+ * 同步单个公开书签的本地图标：按 HTML 声明、常用高分路径及第三方 Favicon 聚合服务依次择优下载。
+ */
 async function syncItem(item, force) {
   if (
     !force &&
@@ -374,6 +398,9 @@ async function syncItem(item, force) {
   return { status: "failed", id: item.id, reason: errors.join("; ") };
 }
 
+/**
+ * 脚本入口：并发拉取缺失或需更新的图标、清理孤儿文件并写回最新 `nav-seed.json`。
+ */
 async function main() {
   const force = process.argv.includes("--force");
   const rawSeed = await readFile(SEED_PATH, "utf8");
@@ -388,6 +415,9 @@ async function main() {
   let skipped = 0;
   const failed = [];
 
+  /**
+   * 并发消费待同步书签队列的工作协程。
+   */
   async function worker() {
     while (cursor < publicItems.length) {
       const currentIndex = cursor;

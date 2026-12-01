@@ -4,6 +4,9 @@ import { SITE_URL } from "@/lib/config";
 
 export const dynamic = "force-static";
 
+/**
+ * 生成静态站点地图 `sitemap.xml`，更新时间取自种子数据的 `exportedAt`。
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified =
     typeof seedJson.exportedAt === "string"

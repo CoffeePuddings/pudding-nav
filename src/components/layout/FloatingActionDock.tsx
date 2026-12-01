@@ -45,19 +45,31 @@ interface FloatingActionDockProps {
   onOpenMigrationModal: () => void;
 }
 
+/**
+ * 空订阅函数，供 `useSyncExternalStore` 检测客户端是否已完成挂载。
+ */
 const emptySubscribe = () => () => {};
 
+/**
+ * 订阅浏览器窗口滚动事件，用于驱动“回到顶部”悬浮按钮显隐。
+ */
 function subscribeScrollTop(callback: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   window.addEventListener("scroll", callback, { passive: true });
   return () => window.removeEventListener("scroll", callback);
 }
 
+/**
+ * 客户端读取当前垂直滚动偏移是否超过阈值（240px）。
+ */
 function getScrollTopSnapshot(): boolean {
   if (typeof window === "undefined") return false;
   return window.scrollY > 240;
 }
 
+/**
+ * 服务端渲染阶段默认隐藏“回到顶部”按钮，避免首屏 hydration 不一致。
+ */
 function getServerScrollTopSnapshot(): boolean {
   return false;
 }

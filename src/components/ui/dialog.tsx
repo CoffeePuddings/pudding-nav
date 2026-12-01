@@ -5,18 +5,30 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+/**
+ * 模态弹窗根容器（封装 Radix Dialog.Root）。
+ */
 function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
 
+/**
+ * 模态弹窗 Portal 容器。
+ */
 function DialogPortal(props: ComponentProps<typeof DialogPrimitive.Portal>) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
 }
 
+/**
+ * 模态弹窗关闭按钮封装。
+ */
 function DialogClose(props: ComponentProps<typeof DialogPrimitive.Close>) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
+/**
+ * 带背景模糊与淡入淡出动效的弹窗遮罩层。
+ */
 function DialogOverlay({
   className,
   ...props
@@ -38,6 +50,9 @@ interface DialogContentProps
   closeLabel?: string;
 }
 
+/**
+ * 居中展示的弹窗内容主体，内置滚动条与右上角关闭按钮。
+ */
 function DialogContent({
   className,
   children,
@@ -67,6 +82,9 @@ function DialogContent({
   );
 }
 
+/**
+ * 弹窗头部布局容器，右侧预留关闭按钮安全边距。
+ */
 function DialogHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
@@ -77,6 +95,9 @@ function DialogHeader({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
+/**
+ * 弹窗主标题组件。
+ */
 function DialogTitle({
   className,
   ...props
@@ -93,6 +114,9 @@ function DialogTitle({
   );
 }
 
+/**
+ * 弹窗副标题 / 说明文本组件。
+ */
 function DialogDescription({
   className,
   ...props

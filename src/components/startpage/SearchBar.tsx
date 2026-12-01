@@ -58,6 +58,9 @@ interface SearchBarProps {
   onLocalSubmit?: () => void;
 }
 
+/**
+ * 顶部聚合搜索框组件：支持切换站内实时筛选或外部搜索引擎（Google/Bing/DuckDuckGo/GitHub/Bilibili）及 `/`、`Esc` 快捷键。
+ */
 export function SearchBar({
   query,
   onQueryChange,
@@ -82,6 +85,9 @@ export function SearchBar({
 
   // 浏览器起始页快捷键：按 "/" 快速聚焦搜索框，按 "Escape" 清空并失焦
   useEffect(() => {
+    /**
+     * 监听全局按键：非输入态按 `/` 聚焦搜索框，聚焦态按 `Esc` 清空并失焦。
+     */
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const isEditing =
@@ -110,6 +116,9 @@ export function SearchBar({
     engineOptions.find((item) => item.id === engine) ?? engineOptions[1];
   const isLocalMode = activeEngine.id === "local";
 
+  /**
+   * 提交搜索：站内模式触发首项快捷跳转，外部模式拼接查询参数打开对应搜索引擎。
+   */
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isLocalMode) {

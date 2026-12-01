@@ -58,6 +58,9 @@ interface DraggedCategoryState {
   parentId: string | null;
 }
 
+/**
+ * 在同级分类 ID 数组中将 `sourceId` 移动至 `targetId` 所在位置，用于实时拖拽预览排序。
+ */
 function reorderIdList(
   ids: string[],
   sourceId: string,
@@ -134,15 +137,24 @@ export function Sidebar({
   const activeParentId =
     categoryTree.categoryById.get(selectedFilter)?.parentId;
 
+  /**
+   * 判断一级分类在侧边栏是否展开（用户手动操作优先，默认展开首个子分类父级及当前激活项的父级）。
+   */
   const isParentExpanded = (parentId: string) =>
     expandedOverrides[parentId] ??
     (parentId === firstRootWithChildrenId || parentId === activeParentId);
 
+  /**
+   * 选中目标导航筛选项并关闭移动端抽屉菜单。
+   */
   const handleSelect = (filter: string | SpecialFilter) => {
     onSelectFilter(filter);
     onCloseMobile();
   };
 
+  /**
+   * 点击一级分类时：若有子分类则自动展开之，同时切换当前内容区筛选状态。
+   */
   const handleSelectParent = (parentId: string, hasChildren: boolean) => {
     if (hasChildren) {
       setExpandedOverrides((prev) => ({ ...prev, [parentId]: true }));
@@ -150,6 +162,9 @@ export function Sidebar({
     handleSelect(parentId);
   };
 
+  /**
+   * 清空侧边栏分类拖拽期间的临时预览状态与节流缓存。
+   */
   const resetDragState = () => {
     setDraggedCat(null);
     setPreviewCategories(null);
@@ -157,6 +172,9 @@ export function Sidebar({
     latestSiblingOrderRef.current = null;
   };
 
+  /**
+   * 结束拖拽时清理预览状态，并将最终同级分类顺序持久化提交到父级仓库。
+   */
   const commitCategoryDrag = () => {
     const orderedIds = latestSiblingOrderRef.current;
     resetDragState();
@@ -165,6 +183,9 @@ export function Sidebar({
     }
   };
 
+  /**
+   * 开始拖拽分类项时记录被拖拽节点及所属父级，防止跨层级错位排序。
+   */
   const handleCategoryDragStart = (
     event: DragEvent<HTMLElement>,
     id: string,
@@ -180,6 +201,9 @@ export function Sidebar({
     latestSiblingOrderRef.current = null;
   };
 
+  /**
+   * 拖拽悬停到同级分类上方时触发 FLIP 坐标捕获，并实时更新本地预览排序。
+   */
   const handleCategoryDragOver = (
     event: DragEvent<HTMLElement>,
     targetId: string,
@@ -218,6 +242,9 @@ export function Sidebar({
     );
   };
 
+  /**
+   * 放置到同级目标分类上时立即确认提交新排序。
+   */
   const handleCategoryDrop = (
     event: DragEvent<HTMLElement>,
     targetParentId: string | null
@@ -229,6 +256,9 @@ export function Sidebar({
     commitCategoryDrag();
   };
 
+  /**
+   * 根据导航条目是否选中返回对应的 Tailwind 样式类名。
+   */
   const navItemClass = (active: boolean) =>
     `flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm transition ${
       active
@@ -236,6 +266,9 @@ export function Sidebar({
         : "font-medium text-slate-600 hover:bg-surface-muted hover:text-foreground dark:text-slate-400 dark:hover:text-slate-100"
     }`;
 
+  /**
+   * 渲染侧边栏内部完整导航体（在桌面固定栏与移动端 Sheet 抽屉间复用）。
+   */
   const renderSidebarBody = (isMobileDrawer: boolean) => (
     <>
       {/* 品牌标识与收起/关闭按钮 */}

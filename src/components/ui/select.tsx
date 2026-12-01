@@ -5,10 +5,16 @@ import { Select as SelectPrimitive } from "radix-ui";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+/**
+ * 下拉选择框根容器（封装 Radix Select.Root）。
+ */
 function Select(props: ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;
 }
 
+/**
+ * 下拉选项分组容器。
+ */
 function SelectGroup({
   className,
   ...props
@@ -22,6 +28,9 @@ function SelectGroup({
   );
 }
 
+/**
+ * 下拉选项分组标题。
+ */
 function SelectLabel({
   className,
   ...props
@@ -38,10 +47,16 @@ function SelectLabel({
   );
 }
 
+/**
+ * 当前选中项文本回显区域。
+ */
 function SelectValue(props: ComponentProps<typeof SelectPrimitive.Value>) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />;
 }
 
+/**
+ * 选择框触发按钮（带展开旋转箭头指示器）。
+ */
 function SelectTrigger({
   className,
   children,
@@ -64,6 +79,9 @@ function SelectTrigger({
   );
 }
 
+/**
+ * 渲染至 Portal 的下拉选项列表容器，宽度与触发器对齐。
+ */
 function SelectContent({
   className,
   children,
@@ -95,6 +113,9 @@ function SelectContent({
   );
 }
 
+/**
+ * 单个下拉选项行，内置选中态背景高亮与对勾标识。
+ */
 function SelectItem({
   className,
   children,

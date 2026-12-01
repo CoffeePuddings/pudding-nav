@@ -36,6 +36,9 @@ export function useNavStore(initialSeed: NavDataset) {
   const [hiddenItems, setHiddenItems] = useState<NavItem[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
 
+  /**
+   * 从数据仓库重新拉取合并后的可见数据集与隐藏书签，并同步更新本地 React 状态。
+   */
   const refresh = useCallback(async () => {
     const [nextDataset, nextHidden] = await Promise.all([
       repository.getDataset(),
@@ -61,6 +64,9 @@ export function useNavStore(initialSeed: NavDataset) {
     };
   }, [repository]);
 
+  /**
+   * 创建自定义分类并刷新全局导航状态。
+   */
   const addCategory = useCallback(
     async (input: CreateNavCategoryInput): Promise<NavCategory> => {
       const created = await repository.addCategory(input);
@@ -70,6 +76,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 更新分类名称、简介、图标或父级归属并刷新状态。
+   */
   const updateCategory = useCallback(
     async (
       id: string,
@@ -82,6 +91,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 删除自定义分类并将旗下书签安全迁移后刷新状态。
+   */
   const deleteCategory = useCallback(
     async (id: string) => {
       await repository.deleteCategory(id);
@@ -90,6 +102,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 持久化侧边栏拖拽后的同级分类顺序并刷新状态。
+   */
   const reorderCategories = useCallback(
     async (orderedIds: string[]) => {
       await repository.reorderCategories(orderedIds);
@@ -98,6 +113,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 添加私人书签并刷新状态。
+   */
   const addItem = useCallback(
     async (input: CreateNavItemInput) => {
       await repository.addItem(input);
@@ -106,6 +124,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 更新指定书签信息（公开或私人）并刷新状态。
+   */
   const updateItem = useCallback(
     async (id: string, input: UpdateNavItemInput): Promise<NavItem | null> => {
       const updated = await repository.updateItem(id, input);
@@ -115,6 +136,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 批量提交拖拽重排后的普通书签顺序与跨分类移动结果。
+   */
   const reorderItems = useCallback(
     async (
       updates: Array<{ id: string; sortOrder: number; categoryId?: string }>
@@ -125,6 +149,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 单独保存置顶区拖拽排序后的 ID 序列（存入 `preferences.pinnedOrder`）。
+   */
   const reorderPinnedItems = useCallback(
     async (orderedIds: string[]) => {
       await repository.updatePreferences({ pinnedOrder: orderedIds });
@@ -133,6 +160,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 隐藏指定书签并刷新状态。
+   */
   const hideItem = useCallback(
     async (id: string) => {
       await repository.hideItem(id);
@@ -141,6 +171,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 将隐藏区中的书签恢复至主导航并刷新状态。
+   */
   const restoreItem = useCallback(
     async (id: string) => {
       await repository.restoreItem(id);
@@ -149,6 +182,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 彻底删除书签（私人移除 / 公开永久屏蔽）并刷新状态。
+   */
   const permanentlyDeleteItem = useCallback(
     async (id: string) => {
       await repository.permanentlyDeleteItem(id);
@@ -157,6 +193,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 切换书签置顶状态并刷新状态。
+   */
   const togglePin = useCallback(
     async (id: string) => {
       await repository.togglePin(id);
@@ -165,6 +204,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 局部更新用户偏好设置并刷新状态。
+   */
   const updatePreferences = useCallback(
     async (patch: Partial<UserPreferences>) => {
       await repository.updatePreferences(patch);
@@ -173,6 +215,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 设置默认搜索引擎或站内检索模式。
+   */
   const setDefaultSearchEngine = useCallback(
     async (engine: SearchEngineId) => {
       await updatePreferences({ defaultSearchEngine: engine });
@@ -180,6 +225,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [updatePreferences]
   );
 
+  /**
+   * 更新当前使用的主题强调色。
+   */
   const setAccentTheme = useCallback(
     async (accentTheme: AccentTheme) => {
       await updatePreferences({ accentTheme });
@@ -187,6 +235,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [updatePreferences]
   );
 
+  /**
+   * 设置桌面端侧边栏的折叠状态。
+   */
   const setSidebarCollapsed = useCallback(
     async (collapsed: boolean) => {
       await updatePreferences({ sidebarCollapsed: collapsed });
@@ -194,6 +245,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [updatePreferences]
   );
 
+  /**
+   * 切换全局默认视图模式（卡片 / 图标），并同步更新置顶区模式且保留其他分区的独立配置。
+   */
   const setViewMode = useCallback(
     async (viewMode: ViewMode) => {
       const current = dataset.preferences?.sectionViewModes ?? {};
@@ -208,6 +262,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [dataset.preferences?.sectionViewModes, updatePreferences]
   );
 
+  /**
+   * 为指定分区（如置顶、某一级分类或隐藏区）单独设置视图模式（卡片 / 图标）。
+   */
   const setSectionViewMode = useCallback(
     async (sectionKey: string, mode: ViewMode) => {
       const current = dataset.preferences?.sectionViewModes ?? {};
@@ -221,16 +278,25 @@ export function useNavStore(initialSeed: NavDataset) {
     [dataset.preferences?.sectionViewModes, updatePreferences]
   );
 
+  /**
+   * 翻转桌面端侧边栏的展开/收起状态。
+   */
   const toggleSidebarCollapsed = useCallback(async () => {
     const current = dataset.preferences?.sidebarCollapsed ?? false;
     await updatePreferences({ sidebarCollapsed: !current });
   }, [dataset.preferences?.sidebarCollapsed, updatePreferences]);
 
+  /**
+   * 导出当前完整数据集（含本地私人项与偏好）为格式化 JSON 字符串。
+   */
   const exportJson = useCallback(async () => {
     const fullDataset = await repository.getExportDataset();
     return serializeDataset(fullDataset);
   }, [repository]);
 
+  /**
+   * 导入外部 JSON 备份并合并到本地覆盖层，完成后刷新全局状态。
+   */
   const importJson = useCallback(
     async (rawJson: unknown) => {
       const stats = await repository.importDataset(rawJson);
@@ -240,6 +306,9 @@ export function useNavStore(initialSeed: NavDataset) {
     [repository, refresh]
   );
 
+  /**
+   * 重置当前浏览器本地覆盖层并恢复至公开种子数据默认状态。
+   */
   const resetLocalData = useCallback(async () => {
     await repository.resetLocalOverlay();
     await refresh();

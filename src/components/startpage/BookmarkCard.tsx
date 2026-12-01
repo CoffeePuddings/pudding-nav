@@ -41,6 +41,9 @@ interface BookmarkCardProps {
   onPermanentDelete?: (id: string) => void;
 }
 
+/**
+ * 从完整 URL 中提取不含 `www.` 的主机名，当站点无描述时作为副标题展示。
+ */
 function getHostname(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -68,6 +71,9 @@ const ICON_MENU_ICON_CLASS = "h-3 w-3 shrink-0";
 const ICON_MENU_ITEM_BASE_CLASS =
   "group/btn inline-flex h-6 cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-surface px-1.5 text-[11px] font-medium shadow-md shadow-slate-900/10 transition-all duration-[280ms] ease-[var(--ease-spring-bouncy)] active:scale-95 sm:h-7 sm:px-2 dark:border-white/12 dark:shadow-black/45";
 
+/**
+ * 悬浮操作按钮的可展开文字标签（桌面端悬停平滑展开宽度，移动端图标模式下常显）。
+ */
 function ActionButtonLabel({
   label,
   alwaysShowOnMobile = false,
@@ -90,6 +96,9 @@ function ActionButtonLabel({
   );
 }
 
+/**
+ * 书签展示组件：同时支持「卡片」与「图标」两种视图模式，以及普通态、隐藏态与拖拽排序态交互。
+ */
 export function BookmarkCard({
   item,
   openInNewTab,
@@ -125,6 +134,9 @@ export function BookmarkCard({
   useEffect(() => {
     if (!menuOpen) return;
 
+    /**
+     * 点击卡片外部区域时自动收起图标模式下的更多操作菜单。
+     */
     const handlePointerDown = (event: PointerEvent) => {
       if (
         iconTileRef.current &&
@@ -134,6 +146,9 @@ export function BookmarkCard({
       }
     };
 
+    /**
+     * 按下 Esc 键时关闭当前展开的操作菜单。
+     */
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMenuOpen(false);

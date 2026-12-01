@@ -5,12 +5,18 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+/**
+ * 下拉菜单根容器（封装 Radix DropdownMenu.Root）。
+ */
 function DropdownMenu(
   props: ComponentProps<typeof DropdownMenuPrimitive.Root>
 ) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
+/**
+ * 下拉菜单触发器按钮。
+ */
 function DropdownMenuTrigger(
   props: ComponentProps<typeof DropdownMenuPrimitive.Trigger>
 ) {
@@ -22,6 +28,9 @@ function DropdownMenuTrigger(
   );
 }
 
+/**
+ * 渲染至 Portal 的下拉菜单面板容器，支持弹出方向自适应动画。
+ */
 function DropdownMenuContent({
   className,
   sideOffset = 8,
@@ -42,6 +51,9 @@ function DropdownMenuContent({
   );
 }
 
+/**
+ * 通用下拉菜单动作条目。
+ */
 function DropdownMenuItem({
   className,
   ...props
@@ -58,6 +70,9 @@ function DropdownMenuItem({
   );
 }
 
+/**
+ * 单选菜单分组容器。
+ */
 function DropdownMenuRadioGroup({
   className,
   ...props
@@ -71,6 +86,9 @@ function DropdownMenuRadioGroup({
   );
 }
 
+/**
+ * 带右侧对勾指示器的单选菜单项。
+ */
 function DropdownMenuRadioItem({
   className,
   children,
@@ -95,6 +113,9 @@ function DropdownMenuRadioItem({
   );
 }
 
+/**
+ * 下拉菜单分组标题标签。
+ */
 function DropdownMenuLabel({
   className,
   ...props

@@ -200,6 +200,10 @@ export interface Dictionary {
   };
 }
 
+/**
+ * 根据当前界面语言解析 `LocalizedText`（支持纯字符串或按语言映射的对象）。
+ * 若目标语言缺失，则按 `zh-CN -> en -> ja` 的顺序自动回退。
+ */
 export function resolveLocalizedText(
   value: LocalizedText | undefined,
   locale: Locale

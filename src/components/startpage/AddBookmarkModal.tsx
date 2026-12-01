@@ -72,6 +72,9 @@ interface AddBookmarkModalProps {
 const INPUT_CLASS =
   "w-full rounded-xl bg-surface-muted px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-accent/35 dark:placeholder:text-slate-500";
 
+/**
+ * 解析表单中可选的整数排序输入，空字符串视为“自动排序”。
+ */
 function parseOptionalSortOrder(raw: string): {
   valid: boolean;
   value?: number;
@@ -87,6 +90,9 @@ function parseOptionalSortOrder(raw: string): {
 const MAX_RAW_SVG_DATA_URL_LENGTH = 32_000;
 const ICON_CANVAS_SIZE = 64;
 
+/**
+ * 将本地 File 对象异步读取为 Base64 Data URL。
+ */
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -102,6 +108,9 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
+/**
+ * 通过临时 ObjectURL 解码本地图片文件并读取其原始尺寸。
+ */
 function loadImageFromFile(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
@@ -118,6 +127,9 @@ function loadImageFromFile(file: File): Promise<HTMLImageElement> {
   });
 }
 
+/**
+ * 处理用户上传的本地图标：SVG 在体积允许时原样保留，位图则等比缩放绘制到 64×64 Canvas 并压缩为 WebP/PNG。
+ */
 async function processLocalIconFile(file: File): Promise<string> {
   if (
     file.type === "image/svg+xml" ||
@@ -175,6 +187,9 @@ async function processLocalIconFile(file: File): Promise<string> {
   return dataUrl;
 }
 
+/**
+ * 计算图片 Data URL 的近似体积（KB），用于在图标上传框中向用户展示大小。
+ */
 function getDataUrlSizeKb(dataUrl: string): string {
   const commaIndex = dataUrl.indexOf(",");
   if (commaIndex === -1) return "0.0";
@@ -183,6 +198,9 @@ function getDataUrlSizeKb(dataUrl: string): string {
   return Math.max(0.1, bytes / 1024).toFixed(1);
 }
 
+/**
+ * 新增 / 编辑书签弹窗外壳，利用 `key` 在新建与不同书签间切换时重置内部表单状态。
+ */
 export function AddBookmarkModal({
   open,
   categories,
@@ -230,6 +248,9 @@ interface AddBookmarkModalBodyProps {
   onCreateCategory: (input: CreateNavCategoryInput) => Promise<NavCategory>;
 }
 
+/**
+ * 新增 / 编辑书签表单主体：支持三语输入、图标上传、排序字段与弹窗内快捷新建分类。
+ */
 function AddBookmarkModalBody({
   categories,
   editingItem,
@@ -310,6 +331,9 @@ function AddBookmarkModalBody({
     titleDraft.ja.trim() ||
     "P";
 
+  /**
+   * 校验并在书签弹窗内快捷创建新分类，创建成功后自动选中并清空快捷表单。
+   */
   const handleQuickCreateCategory = async () => {
     const localizedName = buildLocalizedTextFromDraft(quickCatNameDraft);
     if (!localizedName) {
@@ -345,6 +369,9 @@ function AddBookmarkModalBody({
     }
   };
 
+  /**
+   * 响应图标文件选择事件，压缩转换后写入当前表单的 `iconUrl`。
+   */
   const handleIconFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -359,6 +386,9 @@ function AddBookmarkModalBody({
     }
   };
 
+  /**
+   * 校验站点标题、网址、自定义图标与排序值，区分新建或编辑模式提交保存。
+   */
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);

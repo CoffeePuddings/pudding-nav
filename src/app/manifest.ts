@@ -3,6 +3,9 @@ import { SEO_CONFIG } from "@/lib/config";
 
 export const dynamic = "force-static";
 
+/**
+ * 生成 PWA Web App Manifest（`manifest.webmanifest`），声明应用名称、主题色与图标资源。
+ */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SEO_CONFIG.siteName,

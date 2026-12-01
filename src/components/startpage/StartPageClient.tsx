@@ -73,6 +73,9 @@ let currentMinuteTimestamp = Date.now();
 const clockListeners = new Set<() => void>();
 let clockTimer: ReturnType<typeof setInterval> | null = null;
 
+/**
+ * 订阅全局分钟级时钟心跳，供 `useSyncExternalStore` 驱动顶部时间与问候语更新。
+ */
 function subscribeClock(listener: () => void) {
   clockListeners.add(listener);
   if (!clockTimer && typeof window !== "undefined") {
@@ -91,10 +94,16 @@ function subscribeClock(listener: () => void) {
   };
 }
 
+/**
+ * 返回客户端当前分钟时间戳快照，用于计算实时时间显示。
+ */
 function getClientClockSnapshot(): number | null {
   return currentMinuteTimestamp;
 }
 
+/**
+ * 服务端预渲染阶段返回 `null`，避免服务器与客户端时钟差异引发 hydration 报错。
+ */
 function getServerClockSnapshot(): number | null {
   return null;
 }
@@ -105,12 +114,18 @@ const BOOKMARK_CARD_GRID_CLASS =
 const BOOKMARK_ICON_GRID_CLASS =
   "grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-x-1.5 gap-y-2 sm:grid-cols-[repeat(auto-fill,minmax(76px,1fr))] sm:gap-x-1.5 sm:gap-y-2.5";
 
+/**
+ * 提取多语言文本中所有已填写的语种内容并拼接，用于站内跨语言关键词搜索。
+ */
 function extractAllLocalizedValues(text: LocalizedText | undefined): string {
   if (!text) return "";
   if (typeof text === "string") return text;
   return [text["zh-CN"], text.en, text.ja].filter(Boolean).join(" ");
 }
 
+/**
+ * 判断书签的名称、简介、网址与标签是否同时包含全部搜索分词（AND 匹配）。
+ */
 function matchesSearchTokens(item: NavItem, tokens: string[]): boolean {
   if (tokens.length === 0) return true;
   const haystack = [
@@ -125,6 +140,9 @@ function matchesSearchTokens(item: NavItem, tokens: string[]): boolean {
   return tokens.every((token) => haystack.includes(token));
 }
 
+/**
+ * 起始页交互工作台主客户端组件：统筹侧边栏筛选、搜索栏、分栏/视图切换、卡片拖拽排序与各类管理弹窗。
+ */
 export function StartPageClient({ initialSeed }: StartPageClientProps) {
   const { locale, t, localize } = useI18n();
   const {
@@ -210,6 +228,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
 
   useEffect(() => {
     if (!dragCard) return;
+    /**
+     * 卡片拖拽过程中按下 Esc 键时取消本次拖拽，还原拖动前的原始顺序。
+     */
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         dragCancelledRef.current = true;
@@ -360,6 +381,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
   const showGroupedByCategory =
     selectedFilter === "all" && !isActivelyLocalSearching;
 
+  /**
+   * 在「站内」搜索模式下按回车提交时，直接打开当前匹配列表中的首个书签网址。
+   */
   const handleLocalSubmit = () => {
     if (!isLocalSearch || !query.trim()) return;
     const pool =
@@ -395,6 +419,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     ? categoryTree.childrenByParent.get(selectedCategory.id) ?? []
     : [];
 
+  /**
+   * 解析指定区块的视图模式（优先取区块独立配置；置顶区默认图标模式，其余沿用全局模式）。
+   */
   const getSectionViewMode = (sectionKey: string): ViewMode => {
     const explicit = preferences.sectionViewModes?.[sectionKey];
     if (explicit) return explicit;
@@ -402,6 +429,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     return preferences.viewMode;
   };
 
+  /**
+   * 根据视图模式返回书签列表的响应式 Grid 布局类名（卡片多列或紧凑图标网格）。
+   */
   const getBookmarkGridClass = (mode: ViewMode): string =>
     mode === "icon" ? BOOKMARK_ICON_GRID_CLASS : BOOKMARK_CARD_GRID_CLASS;
 
@@ -411,6 +441,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
   const viewKey = `${selectedFilter}:${isActivelyLocalSearching ? "searching" : "browse"}`;
   const isCardSorting = cardSortMode && !isActivelyLocalSearching;
 
+  /**
+   * 重置卡片拖拽期间的临时预览数组、目标分组高亮与节流缓存。
+   */
   const resetCardDragState = () => {
     setDragCard(null);
     setDragOverGroupId(null);
@@ -423,6 +456,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     dragCancelledRef.current = false;
   };
 
+  /**
+   * 结束拖拽时若未按 `Esc` 取消，则按拖拽区（置顶区 / 普通或隐藏区）提交最新排序结果。
+   */
   const commitCardDrag = () => {
     const pinnedOrder = pendingPinnedOrderRef.current;
     const updates = pendingCardUpdatesRef.current;
@@ -436,11 +472,17 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     }
   };
 
+  /**
+   * 切换卡片拖拽排序模式，并清理残留的拖拽状态。
+   */
   const handleToggleCardSortMode = () => {
     setCardSortMode((prev) => !prev);
     resetCardDragState();
   };
 
+  /**
+   * 将拖拽过程中的临时 `sortOrder` 与跨分类移动即时应用到前端预览状态（触发 FLIP 位移动画）。
+   */
   const applyLiveCardUpdates = (
     targetZone: CardDragZone,
     updates: Array<{ id: string; sortOrder: number; categoryId?: string }>
@@ -475,6 +517,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     );
   };
 
+  /**
+   * 拖拽卡片悬停到同区另一卡片上方时计算新索引（置顶区更新 `pinnedOrder`，常规区可跨分类挪位并捕获 FLIP 坐标）。
+   */
   const handleLiveHoverCard = (
     event: DragEvent<HTMLDivElement>,
     targetZone: CardDragZone,
@@ -550,6 +595,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     );
   };
 
+  /**
+   * 拖拽常规卡片悬停到另一个分类区块或空分类容器时，实时将其移入该分组末尾并高亮目标分组。
+   */
   const handleLiveHoverRegularGroup = (
     event: DragEvent<HTMLDivElement>,
     rootId: string,
@@ -604,6 +652,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     );
   };
 
+  /**
+   * 允许同区容器空白区域接收 `dragover` 事件，避免光标在卡片间隙中闪烁为禁用符号。
+   */
   const handleZoneContainerDragOver = (
     event: DragEvent<HTMLDivElement>,
     zone: CardDragZone
@@ -616,6 +667,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     event.dataTransfer.dropEffect = "move";
   };
 
+  /**
+   * 在卡片或分组容器上释放鼠标时确认提交当前排序结果。
+   */
   const handleDropCardOrGroup = (event: DragEvent<HTMLDivElement>) => {
     if (!isCardSorting || !dragCard) return;
     event.preventDefault();
@@ -623,6 +677,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     commitCardDrag();
   };
 
+  /**
+   * 为单个 `BookmarkCard` 组装排序模式下的拖拽属性、引用注册回调与初始快照逻辑。
+   */
   const getCardDragProps = (
     item: NavItem,
     zone: CardDragZone,
@@ -657,6 +714,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     onDragEnd: commitCardDrag,
   });
 
+  /**
+   * 渲染分区右上角的工具栏：卡片拖拽排序开关 + 卡片/图标视图切换按钮组。
+   */
   const renderViewModeToggle = (sectionKey: string, currentMode: ViewMode) => {
     const options = [
       { mode: "card" as const, label: t.actions.viewCard, Icon: LayoutList },
@@ -724,6 +784,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     );
   };
 
+  /**
+   * 生成一级分类「全部 / 分类展示」胶囊按钮样式类名。
+   */
   const subPillClass = (active: boolean) =>
     `cursor-pointer rounded-lg px-2.5 py-1 text-xs transition ${
       active
@@ -731,6 +794,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
         : "bg-surface font-medium text-slate-600 hover:bg-surface-muted hover:text-foreground dark:text-slate-300"
     }`;
 
+  /**
+   * 在「全部」展示模式下，先按所属二级分类的排序、再按卡片自身的 `sortOrder` 排序展示书签。
+   */
   const sortRootGroupItems = (
     groupItems: NavItem[],
     children: NavCategory[]
@@ -744,6 +810,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     });
   };
 
+  /**
+   * 渲染一级分类下的「全部 / 分类展示」切换按钮组。
+   */
   const renderSubcategoryModeButtons = (
     rootId: string,
     activeMode: SubcategoryDisplayMode
@@ -781,6 +850,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     </div>
   );
 
+  /**
+   * 渲染一级分类区块头部：包含带 Tooltip 说明的分类标题、「全部/分类展示」切换与右侧视图控制条。
+   */
   const renderRootCategoryHeader = (
     category: NavCategory,
     children: NavCategory[],
@@ -835,6 +907,9 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     );
   };
 
+  /**
+   * 根据一级分类的「全部 / 分类展示」状态渲染对应书签列表，或按二级子分类分组并支持组间跨分类拖拽。
+   */
   const renderRootCategorySectionContent = (
     root: NavCategory,
     children: NavCategory[],
@@ -1020,12 +1095,18 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     </div>
   );
 
+  /**
+   * 二次确认后彻底删除「已隐藏」区中选中的书签。
+   */
   const handleConfirmPermanentDelete = async () => {
     if (!pendingPermanentDeleteItem) return;
     await permanentlyDeleteItem(pendingPermanentDeleteItem.id);
     setPendingPermanentDeleteItem(null);
   };
 
+  /**
+   * 删除自定义分类并在侧边栏当前正选中该分类（或其子分类）时自动回退到「全部」视图。
+   */
   const handleDeleteCategory = async (id: string) => {
     const deletedIds = new Set([id]);
     for (const child of categoryTree.childrenByParent.get(id) ?? []) {
@@ -1037,16 +1118,25 @@ export function StartPageClient({ initialSeed }: StartPageClientProps) {
     }
   };
 
+  /**
+   * 打开新增私人书签弹窗。
+   */
   const handleOpenAddModal = () => {
     setEditingItem(null);
     setIsAddOpen(true);
   };
 
+  /**
+   * 打开书签编辑弹窗并填入当前待编辑书签数据。
+   */
   const handleEditItem = (item: NavItem) => {
     setEditingItem(item);
     setIsAddOpen(true);
   };
 
+  /**
+   * 关闭新增/编辑书签弹窗。
+   */
   const handleCloseAddModal = () => {
     setIsAddOpen(false);
   };

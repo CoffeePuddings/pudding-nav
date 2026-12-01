@@ -5,6 +5,9 @@ import { Checkbox as CheckboxPrimitive } from "radix-ui";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+/**
+ * 基于 Radix Checkbox 的主题化复选框组件。
+ */
 function Checkbox({
   className,
   ...props

@@ -32,6 +32,9 @@ interface DataMigrationModalProps {
   onResetLocal: () => Promise<void>;
 }
 
+/**
+ * 数据备份、导入与本地数据重置弹窗组件（支持 Schema v0 -> v1 自动迁移）。
+ */
 export function DataMigrationModal({
   open,
   onClose,
@@ -46,6 +49,9 @@ export function DataMigrationModal({
     text: string;
   } | null>(null);
 
+  /**
+   * 触发生成并下载包含全量书签、分类及个人偏好的 JSON 备份文件。
+   */
   const handleExport = async () => {
     const json = await onExportJson();
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
@@ -58,6 +64,9 @@ export function DataMigrationModal({
     URL.revokeObjectURL(url);
   };
 
+  /**
+   * 读取用户选择的 JSON 文件并执行版本迁移与数据导入合并，返回导入结果提示。
+   */
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -84,6 +93,9 @@ export function DataMigrationModal({
     }
   };
 
+  /**
+   * 确认重置后清除本机覆盖层并刷新提示信息。
+   */
   const handleReset = async () => {
     await onResetLocal();
     setFeedback({

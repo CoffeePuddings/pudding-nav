@@ -4,12 +4,18 @@ import type { ComponentProps } from "react";
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 
+/**
+ * 二次确认警告弹窗根容器（封装 Radix AlertDialog.Root）。
+ */
 function AlertDialog(
   props: ComponentProps<typeof AlertDialogPrimitive.Root>
 ) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
 }
 
+/**
+ * 警告弹窗触发器。
+ */
 function AlertDialogTrigger(
   props: ComponentProps<typeof AlertDialogPrimitive.Trigger>
 ) {
@@ -21,6 +27,9 @@ function AlertDialogTrigger(
   );
 }
 
+/**
+ * 警告弹窗 Portal 容器。
+ */
 function AlertDialogPortal(
   props: ComponentProps<typeof AlertDialogPrimitive.Portal>
 ) {
@@ -32,6 +41,9 @@ function AlertDialogPortal(
   );
 }
 
+/**
+ * 警告弹窗遮罩层。
+ */
 function AlertDialogOverlay({
   className,
   ...props
@@ -48,6 +60,9 @@ function AlertDialogOverlay({
   );
 }
 
+/**
+ * 警告弹窗主体容器（高 z-index 确保压在常规弹窗之上）。
+ */
 function AlertDialogContent({
   className,
   ...props
@@ -67,6 +82,9 @@ function AlertDialogContent({
   );
 }
 
+/**
+ * 警告弹窗头部布局容器。
+ */
 function AlertDialogHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
@@ -77,6 +95,9 @@ function AlertDialogHeader({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
+/**
+ * 警告弹窗标题组件。
+ */
 function AlertDialogTitle({
   className,
   ...props
@@ -93,6 +114,9 @@ function AlertDialogTitle({
   );
 }
 
+/**
+ * 警告弹窗说明文字组件。
+ */
 function AlertDialogDescription({
   className,
   ...props
@@ -109,6 +133,9 @@ function AlertDialogDescription({
   );
 }
 
+/**
+ * 警告弹窗底部按钮区域。
+ */
 function AlertDialogFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
@@ -119,6 +146,9 @@ function AlertDialogFooter({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
+/**
+ * 破坏性操作确认按钮（默认红色高亮样式）。
+ */
 function AlertDialogAction({
   className,
   ...props
@@ -135,6 +165,9 @@ function AlertDialogAction({
   );
 }
 
+/**
+ * 取消操作按钮。
+ */
 function AlertDialogCancel({
   className,
   ...props

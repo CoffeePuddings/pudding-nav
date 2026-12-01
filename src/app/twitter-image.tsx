@@ -8,6 +8,9 @@ export const alt = "PuddingNav — Curated Navigation & Personal Browser Start P
 export const size = OG_IMAGE_SIZE;
 export const contentType = "image/png";
 
+/**
+ * 在静态构建阶段生成 Twitter / X 卡片封面图（1200×630 PNG）。
+ */
 export default function TwitterImage() {
   return createSocialImageResponse();
 }

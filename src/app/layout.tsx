@@ -66,6 +66,10 @@ export const viewport: Viewport = {
 
 const ACCENT_INIT_SCRIPT = `(function(){try{var raw=localStorage.getItem("puddingnav:overlay:v1");if(!raw)return;var data=JSON.parse(raw);var accent=data&&data.preferences&&data.preferences.accentTheme;if(/^(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|zinc)$/.test(accent)){document.documentElement.dataset.accent=accent;}}catch(e){}})();`;
 
+/**
+ * 根布局 Server Component：
+ * 负责注入全局 SEO 元数据、视口配置、首屏防闪烁主题色脚本与全局 Provider。
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html

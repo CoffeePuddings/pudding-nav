@@ -16,11 +16,17 @@ interface SiteFaviconProps {
   className?: string;
 }
 
+/**
+ * 提取站点标题首字符作为图标加载失败或无图标时的首字母占位符。
+ */
 function getInitial(title: string): string {
   const trimmed = title.trim();
   return trimmed ? trimmed.charAt(0).toUpperCase() : "P";
 }
 
+/**
+ * 判断图标地址是否为 SVG（部分浏览器对 SVG 的 naturalWidth 处理不同，需单独识别）。
+ */
 function isSvgSource(src: string): boolean {
   const lower = src.toLowerCase();
   return (
@@ -30,6 +36,9 @@ function isSvgSource(src: string): boolean {
   );
 }
 
+/**
+ * 校验并规范化自定义图标地址（支持站内 `/favicons/...`、限体积 Data URL 及 `http(s)://`）。
+ */
 function isValidIconSource(raw: string | undefined): string | null {
   const trimmed = raw?.trim();
   if (!trimmed) return null;
@@ -56,6 +65,9 @@ function isValidIconSource(raw: string | undefined): string | null {
   }
 }
 
+/**
+ * 安全解析书签网址并返回标准化 `URL` 对象，自动兼容缺少协议头的输入。
+ */
 function parseTargetUrl(rawUrl: string): URL | null {
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
@@ -76,6 +88,9 @@ function parseTargetUrl(rawUrl: string): URL | null {
   }
 }
 
+/**
+ * 判断域名是否属于本机或内网私网地址，避免向公网 Favicon 服务泄露内网主机名。
+ */
 function isPrivateOrLocalHost(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
   if (
@@ -107,6 +122,9 @@ const SIZE_CLASSES: Record<"sm" | "md" | "lg", string> = {
   lg: "h-12 w-12 rounded-2xl text-base",
 };
 
+/**
+ * 内部图片渲染子组件：按候选链依次尝试加载图标，失败时自动切换下一候选或显示首字母占位。
+ */
 function FaviconImage({
   candidates,
   initial,
@@ -119,6 +137,9 @@ function FaviconImage({
 
   const currentSrc = index < candidates.length ? candidates[index] : null;
 
+  /**
+   * 推进至候选图标列表中的下一个回退地址。
+   */
   const advanceCandidate = () => {
     setLoaded(false);
     setIndex((prev) => prev + 1);
