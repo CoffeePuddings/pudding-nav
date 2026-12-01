@@ -4,7 +4,8 @@ import {
 } from "@/lib/seo/og";
 
 export const dynamic = "force-static";
-export const alt = "PuddingNav — Curated Navigation & Personal Browser Start Page";
+export const alt =
+  "PuddingNav — Coffee Pudding's Personal Curated Navigation (Dev · AI · ACG)";
 export const size = OG_IMAGE_SIZE;
 export const contentType = "image/png";
 

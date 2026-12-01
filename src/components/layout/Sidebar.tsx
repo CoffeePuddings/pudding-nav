@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useRef, useState, type DragEvent } from "react";
+import Image from "next/image";
 import {
   ArrowUpDown,
   Check,
   ChevronRight,
-  Compass,
   EyeOff,
   FolderPlus,
   GripVertical,
@@ -274,9 +274,14 @@ export function Sidebar({
       {/* 品牌标识与收起/关闭按钮 */}
       <div className="flex items-center justify-between gap-2 pb-4">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-text">
-            <Compass className="h-5 w-5" />
-          </div>
+          <Image
+            src="/logo/logo-128.png"
+            alt={t.app.name}
+            width={36}
+            height={36}
+            priority
+            className="h-9 w-9 shrink-0 rounded-xl object-contain"
+          />
           <span className="truncate text-base font-bold tracking-tight text-foreground">
             {t.app.name}
           </span>

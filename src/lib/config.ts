@@ -15,20 +15,21 @@ export const SITE_URL = rawSiteUrl.replace(/\/+$/, "");
 
 export const SEO_CONFIG = {
   siteName: "PuddingNav",
-  defaultTitle: "PuddingNav — 精选公开导航与个人浏览器起始页",
+  defaultTitle: "PuddingNav — Coffee Pudding 的个人精选导航站",
   titleTemplate: "%s | PuddingNav",
   description:
-    "PuddingNav 是一个轻量级静态导航站与个人浏览器起始页，收录前端开发、AI 工具、效率资源与日常站点，支持本地私人书签、拖拽排序、多语言（简中 / EN / 日本語）、深色模式与 JSON 备份迁移。",
+    "Coffee Pudding 的个人精选导航与浏览器起始页，收录前端开发、AI 工具、ACG 番剧与游戏百科、云服务器及日常常用站点，支持多语言、深色模式与本地私人书签。",
   keywords: [
     "PuddingNav",
-    "网址导航",
-    "开发导航",
+    "Coffee Pudding",
+    "个人导航站",
+    "精选导航",
     "浏览器起始页",
+    "开发导航",
     "AI 工具导航",
-    "私人书签",
+    "ACG 导航",
+    "番剧与游戏",
     "Start Page",
-    "Developer Bookmarks",
-    "Next.js",
   ],
-  authorName: "CoffeePuddings",
+  authorName: "Coffee Pudding",
 } as const;

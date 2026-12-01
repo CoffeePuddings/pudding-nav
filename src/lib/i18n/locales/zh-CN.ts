@@ -3,9 +3,9 @@ import type { Dictionary } from "../types";
 export const zhCN: Dictionary = {
   app: {
     name: "PuddingNav",
-    tagline: "公开导航与个人浏览器起始页",
+    tagline: "个人精选导航与浏览器起始页",
     staticModeBadge: "静态 + 本地私有层",
-    footerNote: "PuddingNav · 纯静态构建，预留 Schema v1 数据迁移层",
+    footerNote: "© 2026 Coffee Pudding · 版权所有",
   },
   greetings: {
     morning: "早安，开始今天的好状态",

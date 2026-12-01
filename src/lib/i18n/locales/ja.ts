@@ -3,9 +3,9 @@ import type { Dictionary } from "../types";
 export const ja: Dictionary = {
   app: {
     name: "PuddingNav",
-    tagline: "公開ナビゲーション＆個人用ブラウザスタートページ",
+    tagline: "個人用セレクトナビ＆ブラウザスタートページ",
     staticModeBadge: "静的 + ローカルプライベート層",
-    footerNote: "PuddingNav · 純粋な静的エクスポート（Schema v1 データ移行レイヤー対応）",
+    footerNote: "© 2026 Coffee Pudding · All rights reserved.",
   },
   greetings: {
     morning: "おはようございます。今日も良いスタートを",

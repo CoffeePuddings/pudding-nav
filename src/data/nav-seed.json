@@ -1066,6 +1066,58 @@
       "iconUrl": "/favicons/local_48d8d62b.jpg"
     },
     {
+      "id": "site_huggingface",
+      "categoryId": "cat_local_bea44079",
+      "title": {
+        "zh-CN": "Hugging Face",
+        "en": "Hugging Face",
+        "ja": "Hugging Face"
+      },
+      "description": {
+        "zh-CN": "大模型的Github",
+        "en": "The GitHub of AI Models",
+        "ja": "AIモデルのGitHub"
+      },
+      "url": "https://huggingface.co",
+      "tags": [
+        "AI",
+        "模型",
+        "开源"
+      ],
+      "pinned": false,
+      "sortOrder": 90,
+      "visibility": "public",
+      "createdAt": "2026-12-01T13:17:00.000Z",
+      "updatedAt": "2026-12-01T13:17:00.000Z",
+      "iconUrl": "/favicons/site_huggingface.png"
+    },
+    {
+      "id": "site_civitai",
+      "categoryId": "cat_local_bea44079",
+      "title": {
+        "zh-CN": "Civitai",
+        "en": "Civitai",
+        "ja": "Civitai"
+      },
+      "description": {
+        "zh-CN": "最大的生图lora网站",
+        "en": "The Largest AI Image & LoRA Model Community",
+        "ja": "最大級の画像生成LoRA共有サイト"
+      },
+      "url": "https://civitai.com",
+      "tags": [
+        "AI",
+        "生图",
+        "LoRA"
+      ],
+      "pinned": false,
+      "sortOrder": 100,
+      "visibility": "public",
+      "createdAt": "2026-12-01T13:17:00.000Z",
+      "updatedAt": "2026-12-01T13:17:00.000Z",
+      "iconUrl": "/favicons/site_civitai.png"
+    },
+    {
       "id": "site_cloudflare",
       "categoryId": "cat_dev_platform",
       "title": {

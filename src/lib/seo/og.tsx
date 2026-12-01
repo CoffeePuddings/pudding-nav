@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 
 export const OG_IMAGE_SIZE = {
@@ -5,60 +7,26 @@ export const OG_IMAGE_SIZE = {
   height: 630,
 } as const;
 
-export const APPLE_ICON_SIZE = {
-  width: 180,
-  height: 180,
-} as const;
+let cachedLogoDataUri: string | null = null;
 
 /**
- * 绘制用于 Apple Icon 与 Open Graph / Twitter 封面图的 PuddingNav 矢量图标。
+ * 读取本地高分辨率站点 Logo（256×256 PNG）并编码为 Data URI，供静态构建期生成分享封面图复用。
  */
-function PuddingMarkSvg({ size }: { size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none">
-      <rect width="64" height="64" rx="16" fill="#0ea5e9" />
-      <ellipse cx="32" cy="49" rx="20" ry="4.5" fill="#ffffff" fillOpacity="0.92" />
-      <path
-        d="M17 46C16.3 46 15.8 45.3 16 44.6L21.3 23.5C22.1 20.3 25 18 28.3 18H35.7C39 18 41.9 20.3 42.7 23.5L48 44.6C48.2 45.3 47.7 46 47 46H17Z"
-        fill="#fef3c7"
-      />
-      <path
-        d="M21.3 23.5C22.1 20.3 25 18 28.3 18H35.7C39 18 41.9 20.3 42.7 23.5L43.5 26.8C41.8 28.2 39.7 27.9 38.4 26.3C37.1 24.7 35 25.2 33.7 27.1C32.4 29 30.2 28.7 29.1 26.5C28 24.3 25.8 24.5 24.4 26.4C23.1 28.1 21.5 27.8 20.5 26.6L21.3 23.5Z"
-        fill="#78350f"
-      />
-      <circle cx="27" cy="36" r="2.1" fill="#78350f" />
-      <circle cx="37" cy="36" r="2.1" fill="#78350f" />
-    </svg>
-  );
-}
-
-/**
- * 生成 180×180 的 iOS Apple Touch Icon PNG 响应。
- */
-export function createAppleIconResponse() {
-  return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "transparent",
-        }}
-      >
-        <PuddingMarkSvg size={180} />
-      </div>
-    ),
-    { ...APPLE_ICON_SIZE }
-  );
+function getLogoDataUri(): string {
+  if (!cachedLogoDataUri) {
+    const logoPath = path.join(process.cwd(), "public", "logo", "logo-256.png");
+    const buffer = readFileSync(logoPath);
+    cachedLogoDataUri = `data:image/png;base64,${buffer.toString("base64")}`;
+  }
+  return cachedLogoDataUri;
 }
 
 /**
  * 生成 1200×630 的社交分享（Open Graph / Twitter Card）封面图响应。
  */
 export function createSocialImageResponse() {
+  const logoSrc = getLogoDataUri();
+
   return new ImageResponse(
     (
       <div
@@ -83,7 +51,14 @@ export function createSocialImageResponse() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-            <PuddingMarkSvg size={72} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logoSrc}
+              width={88}
+              height={88}
+              alt="PuddingNav"
+              style={{ objectFit: "contain" }}
+            />
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span
                 style={{
@@ -96,7 +71,7 @@ export function createSocialImageResponse() {
                 PuddingNav
               </span>
               <span style={{ fontSize: 20, color: "#0284c7", fontWeight: 600 }}>
-                Navigation & Personal Start Page
+                Coffee Pudding&apos;s Curated Navigation
               </span>
             </div>
           </div>
@@ -113,7 +88,7 @@ export function createSocialImageResponse() {
               fontWeight: 600,
             }}
           >
-            Static + Local Privacy Layer
+            Personal Start Page
           </div>
         </div>
 
@@ -134,17 +109,16 @@ export function createSocialImageResponse() {
               color: "#0f172a",
             }}
           >
-            Curated Web Directory & Fast Browser Start Page
+            Personal Curated Navigation &amp; Browser Start Page
           </div>
           <div style={{ fontSize: 26, lineHeight: 1.4, color: "#475569" }}>
-            Organized bookmarks across Frontend, AI, DevTools, ACG, and Daily
-            utilities — with trilingual i18n, drag-and-drop sorting, and local
-            JSON backup.
+            Handpicked bookmarks across Frontend, AI, ACG &amp; Games, Cloud
+            Servers, and Daily tools — crafted by Coffee Pudding.
           </div>
         </div>
 
         <div style={{ display: "flex", gap: 14 }}>
-          {["Frontend & Docs", "AI Tools", "Dev & Cloud", "zh-CN / EN / JA"].map(
+          {["Dev & AI", "ACG & Games", "Cloud & Tools", "zh-CN / EN / JA"].map(
             (chip) => (
               <div
                 key={chip}

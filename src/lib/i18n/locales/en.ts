@@ -3,9 +3,9 @@ import type { Dictionary } from "../types";
 export const en: Dictionary = {
   app: {
     name: "PuddingNav",
-    tagline: "Public Navigation & Personal Browser Start Page",
+    tagline: "Personal Curated Navigation & Browser Start Page",
     staticModeBadge: "Static + Local Private Layer",
-    footerNote: "PuddingNav · Pure Static Export with Schema v1 Migration Layer",
+    footerNote: "© 2026 Coffee Pudding. All rights reserved.",
   },
   greetings: {
     morning: "Good morning, ready to start the day",
