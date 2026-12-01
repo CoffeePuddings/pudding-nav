@@ -9,7 +9,7 @@ const rawSiteUrl =
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : process.env.CF_PAGES_URL) ||
-  "https://coffeepuddings.github.io/pudding-nav";
+  "https://nav.coffeepudding.top";
 
 export const SITE_URL = rawSiteUrl.replace(/\/+$/, "");
 

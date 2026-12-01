@@ -1,6 +1,13 @@
 {
   "name": "pudding-nav",
   "version": "0.1.0",
+  "description": "A lightweight static web navigation & personal browser start page built with Next.js 16 and Tailwind CSS v4.",
+  "license": "MIT",
+  "homepage": "https://nav.coffeepudding.top",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CoffeePuddings/pudding-nav.git"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev",

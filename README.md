@@ -1,5 +1,9 @@
 # PuddingNav
 
+**简体中文** | [English](./README.en.md)
+
+> 在线预览：[https://nav.coffeepudding.top/](https://nav.coffeepudding.top/)
+
 一个简洁、轻量的静态网址导航与个人浏览器起始页，基于 **Next.js 16（静态导出）**、**React 19** 与 **Tailwind CSS v4** 构建。
 
 既可以作为公开导航站直接托管，也可以当作个人浏览器起始页使用——公开内容由静态配置文件提供，个人的私人书签、隐藏项、排序与偏好均保存在本地浏览器 `localStorage` 中，互不干扰。
@@ -72,6 +76,7 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 
 ```text
 .
+├── .github/workflows/              # GitHub Actions（CI 检查与 master 合并自动同步部署到 VPS）
 ├── next.config.ts                  # Next.js 配置（启用纯静态导出 output: "export"）
 ├── package.json                    # 依赖与脚本命令（dev / build / lint / sync:favicons）
 ├── docs/                           # README 使用的浅色与深色界面预览截图
@@ -115,3 +120,7 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
         ├── startpage/                      # 搜索框、书签卡片、主工作台与各类管理弹窗
         └── ui/                             # 基于 Radix UI 封装的基础交互组件
 ```
+
+## 开源协议
+
+本项目基于 [MIT License](./LICENSE) 开源，你可以自由使用、修改、分发或用于个人与商业项目。
