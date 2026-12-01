@@ -30,6 +30,7 @@ jobs:
 
       - name: Verify TypeScript and ESLint
         run: |
+          npx next typegen
           npx tsc --noEmit
           npm run lint
 
